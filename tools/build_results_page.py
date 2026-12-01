@@ -29,6 +29,22 @@ def main():
                     raise ValueError(f"Missing or invalid result: {fill}% {backend} {mode}")
                 r = found[0]
                 data[str(fill)][backend][mode] = {"ms": float(r["ms_median"]), "lookups": int(r["lookups"])}
+    ess_rows = list(csv.DictReader((ROOT / "experiments" / "20261201T034329Z" / "results.csv").open(encoding="utf-8")))
+    ess_data = {}
+    for fill, filename in ((5, "s128_f005.vol"), (15, "s128_f015.vol"), (60, "s128_f060.vol")):
+        ess_data[str(fill)] = {}
+        for mode in ("dense", "brick", "octree", "dm"):
+            found = [r for r in ess_rows if r["volume"].endswith(filename) and r["backend"] == "cuda" and r["ess"] == mode]
+            if len(found) != 1 or found[0]["status"] != "ok":
+                raise ValueError(f"Missing or invalid CUDA mode result: {fill}% {mode}")
+            ess_data[str(fill)][mode] = float(found[0]["ms_median"])
+    mpi_data = {}
+    for ranks, run_id in ((1, "20261201T034424Z"), (2, "20261201T034437Z"), (4, "20261201T034445Z")):
+        mpi_rows = list(csv.DictReader((ROOT / "experiments" / run_id / "results.csv").open(encoding="utf-8")))
+        found = [r for r in mpi_rows if r["backend"] == "mpi" and r["ranks"] == str(ranks)]
+        if len(found) != 1 or found[0]["status"] != "ok":
+            raise ValueError(f"Missing or invalid MPI result: {ranks} ranks")
+        mpi_data[str(ranks)] = float(found[0]["ms_median"])
     images = {}
     for mode in ("dense", "brick"):
         image = ROOT / "out" / f"demo_live_{mode}.png"
@@ -38,6 +54,8 @@ def main():
     template = (ROOT / "tools" / "results_template.html").read_text(encoding="utf-8")
     result = template.replace("__DENSE_IMAGE__", images["dense"]).replace("__BRICK_IMAGE__", images["brick"])
     result = result.replace("__RESULT_DATA__", json.dumps(data, separators=(",", ":")))
+    result = result.replace("__ESS_DATA__", json.dumps(ess_data, separators=(",", ":")))
+    result = result.replace("__MPI_DATA__", json.dumps(mpi_data, separators=(",", ":")))
     output = ROOT / "docs" / "results" / "RayPort_Results.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(result, encoding="utf-8")
