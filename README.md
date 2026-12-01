@@ -14,6 +14,7 @@ performance measurements have different scopes; see [Validation](docs/VALIDATION
 ## Presentation
 
 - [PAGP Lab EL Phase 2 presentation](docs/presentations/RayPort_PAGP_Lab_Phase_2.pptx)
+- [Interactive results page](docs/results/RayPort_Results.html)
 - [Earlier presentation versions](docs/presentations/archive/)
 - [PAGP and CGVR syllabi](docs/course/)
 
@@ -58,7 +59,9 @@ powershell -ExecutionPolicy Bypass -File tools\demo_live.ps1
 ```
 
 The demo renders dense and brick images, compares their pixels with zero tolerance,
-and writes previews under `out/`. It is a correctness demonstration. For benchmark
+and opens the offline results page. It is a correctness demonstration; the page's
+timings are the previously recorded experiment, not the one-run demo. Pass
+`-NoBrowser` to the script when running without a browser. For benchmark
 protocol and logged results, consult [Findings](docs/FINDINGS.md) and
 [the experiment configuration](spec/run_matrix.json). The Linux build script is
 provided for further testing and is not verified on Linux in this repository.

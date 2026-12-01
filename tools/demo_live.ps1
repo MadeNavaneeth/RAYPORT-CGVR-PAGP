@@ -10,6 +10,7 @@
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools\demo_live.ps1
 #>
+param([switch]$NoBrowser)
 $ErrorActionPreference = "Stop"
 $Repo = Split-Path -Parent $PSScriptRoot
 Push-Location $Repo
@@ -58,6 +59,11 @@ try {
     Write-Host "  $Repo\out\demo_live_dense.png"
     Write-Host "  $Repo\out\demo_live_brick.png"
     Write-Host "Timing from this one-run demo is illustrative only, not a benchmark result." -ForegroundColor Yellow
+    & python "tools\build_results_page.py"
+    if ($LASTEXITCODE -ne 0) { throw "Could not build the results page." }
+    $ResultsPage = Join-Path $Repo "docs\results\RayPort_Results.html"
+    Write-Host "`nResults page: $ResultsPage" -ForegroundColor Green
+    if (-not $NoBrowser) { Invoke-Item -LiteralPath $ResultsPage }
 }
 finally {
     Pop-Location
