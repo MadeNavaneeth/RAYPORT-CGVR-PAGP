@@ -26,7 +26,7 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw "nvidia-smi could not read GPU state."
     }
-    $TempC = [int]("$TempText".Trim())
+    $TempC = [double]::Parse("$TempText".Trim(), [Globalization.CultureInfo]::InvariantCulture)
     if ($TempC -ge 80) {
         throw "GPU is $TempC C. Wait for it to cool below 80 C before running the demo."
     }
