@@ -17,8 +17,8 @@ performance measurements have different scopes; see [Validation](docs/VALIDATION
 - [Earlier presentation versions](docs/presentations/archive/)
 - [PAGP and CGVR syllabi](docs/course/)
 
-The presentation predates the implementation and measurements in
-[Validation](docs/VALIDATION.md); use that document for the latest status.
+The presentation includes the latest implementation and measurements described in
+[Validation](docs/VALIDATION.md).
 
 ## What the project shows
 
