@@ -13,7 +13,7 @@ established methods, not new algorithms invented for this project.
 ## Results and presentation
 
 - [Interactive results page](docs/results/RayPort_Results.html)
-- [Faculty presentation in the blue RVCE format (15 slides)](docs/presentations/RayPort_Faculty_Blue.pptx)
+- [Faculty presentation in the blue RVCE format (15 slides)](docs/presentations/RayPort_Faculty_Blue_Arial.pptx)
 - [Full PAGP Lab EL Phase 2 presentation](docs/presentations/RayPort_PAGP_Lab_Phase_2.pptx)
 - [Validation and reproduction notes](docs/VALIDATION.md)
 - [Findings and experiment log](docs/FINDINGS.md)

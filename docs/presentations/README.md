@@ -1,7 +1,8 @@
 # Presentations
 
-[`RayPort_Faculty_Blue.pptx`](RayPort_Faculty_Blue.pptx) is the latest 15-slide
-faculty copy, styled to match the blue RVCE reference. It contains the
+[`RayPort_Faculty_Blue_Arial.pptx`](RayPort_Faculty_Blue_Arial.pptx) is the
+latest 15-slide faculty copy, styled to match the blue RVCE reference while
+retaining the original Arial font. It contains the
 single-slide literature table, methodology flowchart, implementation details
 and GPU results. The `RayPort_Faculty_Copy*.pptx` files retain earlier versions.
 
