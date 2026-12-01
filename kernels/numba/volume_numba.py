@@ -5,9 +5,11 @@ Like-for-like port of the shared DVR kernel. Run:
         --out out/numba.ppm --ess dense --width 256 --height 256 --samples 256
 """
 import argparse
+import json
 import os
 import struct
 import sys
+import time
 
 import numpy as np
 import math
@@ -98,7 +100,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
             lookups_arr[py * width + px] = 0
             return
     else:
-        ta = (0.0 - ox) / dx; tb = (1.0 - ox) / dx
+        ta = (np.float32(0.0) - ox) / dx; tb = (np.float32(1.0) - ox) / dx
         if ta > tb: ta, tb = tb, ta
         if ta > tmin: tmin = ta
         if tb < tmax: tmax = tb
@@ -117,7 +119,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
             lookups_arr[py * width + px] = 0
             return
     else:
-        ta = (0.0 - oy) / dy; tb = (1.0 - oy) / dy
+        ta = (np.float32(0.0) - oy) / dy; tb = (np.float32(1.0) - oy) / dy
         if ta > tb: ta, tb = tb, ta
         if ta > tmin: tmin = ta
         if tb < tmax: tmax = tb
@@ -136,7 +138,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
             lookups_arr[py * width + px] = 0
             return
     else:
-        ta = (0.0 - oz) / dz; tb = (1.0 - oz) / dz
+        ta = (np.float32(0.0) - oz) / dz; tb = (np.float32(1.0) - oz) / dz
         if ta > tb: ta, tb = tb, ta
         if ta > tmin: tmin = ta
         if tb < tmax: tmax = tb
@@ -149,7 +151,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
     t0b = tmin
     t1b = tmax
     if t0b < 0.0:
-        t0b = 0.0
+        t0b = np.float32(0.0)
 
     invN = np.float32(1.0) / np.float32(n)
     accR = np.float32(0.0); accG = np.float32(0.0); accB = np.float32(0.0); T = np.float32(1.0)
@@ -161,9 +163,9 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
         pyw = oy + dy * t
         pzw = oz + dz * t
         if ess_mode == 1 and brickMax is not None:
-            bx = int(pxw * n) // brick
-            by = int(pyw * n) // brick
-            bz = int(pzw * n) // brick
+            bx = int(pxw * np.float32(n)) // brick
+            by = int(pyw * np.float32(n)) // brick
+            bz = int(pzw * np.float32(n)) // brick
             if bx < 0: bx = 0
             if by < 0: by = 0
             if bz < 0: bz = 0
@@ -171,7 +173,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
             if by >= nb: by = nb - 1
             if bz >= nb: bz = nb - 1
             if brickMax[bz * nb * nb + by * nb + bx] == 0:
-                lx = bx * brickW; ly = by * brickW; lz = bz * brickW
+                lx = np.float32(bx) * brickW; ly = np.float32(by) * brickW; lz = np.float32(bz) * brickW
                 hx = lx + brickW; hy = ly + brickW; hz = lz + brickW
                 # intersect box
                 tmina = np.float32(-1e30); tmaxa = np.float32(1e30)
@@ -207,7 +209,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
                     k = int(math.floor(rel)) + 1
                     if k < 1:
                         k = 1
-                    nt = t0b + k * dt
+                    nt = t0b + np.float32(k) * dt
                     if nt <= t:
                         nt = t + dt
                     t = nt
@@ -215,12 +217,11 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
                     continue
         # sample
         # voxelAt with clamp
-        xi = int(pxw * n - 0.5) if False else 0
-        fx = pxw * n - 0.5
-        fy = pyw * n - 0.5
-        fz = pzw * n - 0.5
+        fx = pxw * np.float32(n) - np.float32(0.5)
+        fy = pyw * np.float32(n) - np.float32(0.5)
+        fz = pzw * np.float32(n) - np.float32(0.5)
         x0i = int(math.floor(fx)); y0i = int(math.floor(fy)); z0i = int(math.floor(fz))
-        tx = fx - x0i; ty = fy - y0i; tz = fz - z0i
+        tx = fx - np.float32(x0i); ty = fy - np.float32(y0i); tz = fz - np.float32(z0i)
 
         def clampi(v):
             if v < 0: return 0
@@ -231,13 +232,14 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
             xx = clampi(x); yy = clampi(y); zz = clampi(z)
             return np.float32(vol[zz * n * n + yy * n + xx])
 
-        c00 = (1.0 - tx) * vox(x0i, y0i, z0i) + tx * vox(x0i + 1, y0i, z0i)
-        c10 = (1.0 - tx) * vox(x0i, y0i + 1, z0i) + tx * vox(x0i + 1, y0i + 1, z0i)
-        c01 = (1.0 - tx) * vox(x0i, y0i, z0i + 1) + tx * vox(x0i + 1, y0i, z0i + 1)
-        c11 = (1.0 - tx) * vox(x0i, y0i + 1, z0i + 1) + tx * vox(x0i + 1, y0i + 1, z0i + 1)
-        v = (1.0 - tz) * ((1.0 - ty) * c00 + ty * c10) + tz * ((1.0 - ty) * c01 + ty * c11)
+        c00a = vox(x0i, y0i, z0i); c00 = c00a + (vox(x0i + 1, y0i, z0i) - c00a) * tx
+        c10a = vox(x0i, y0i + 1, z0i); c10 = c10a + (vox(x0i + 1, y0i + 1, z0i) - c10a) * tx
+        c01a = vox(x0i, y0i, z0i + 1); c01 = c01a + (vox(x0i + 1, y0i, z0i + 1) - c01a) * tx
+        c11a = vox(x0i, y0i + 1, z0i + 1); c11 = c11a + (vox(x0i + 1, y0i + 1, z0i + 1) - c11a) * tx
+        c0 = c00 + (c10 - c00) * ty; c1 = c01 + (c11 - c01) * ty
+        v = c0 + (c1 - c0) * tz
         lookups += 1
-        ti = int(v * (KTF - 1) + 0.5)
+        ti = int(v * np.float32(KTF - 1) + np.float32(0.5))
         if ti < 0: ti = 0
         if ti > KTF - 1: ti = KTF - 1
         a = tf[ti * 4 + 3]
@@ -245,7 +247,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
             accR += T * a * tf[ti * 4 + 0]
             accG += T * a * tf[ti * 4 + 1]
             accB += T * a * tf[ti * 4 + 2]
-            T *= (1.0 - a)
+            T *= (np.float32(1.0) - a)
         t += dt
         steps += 1
 
@@ -259,7 +261,7 @@ def shade_kernel(out_rgb, lookups_arr, vol, brickMax, tf, n, brick, nb, brickW,
 def write_ppm(path, rgb, w, h):
     with open(path, "wb") as f:
         f.write(f"P6\n{w} {h}\n255\n".encode())
-        arr = (np.clip(rgb.reshape(h, w, 3) * 255, 0, 255).astype(np.uint8)).reshape(-1, 3)
+        arr = (np.clip(rgb.reshape(h, w, 3) * 255 + 0.5, 0, 255).astype(np.uint8)).reshape(-1, 3)
         f.write(arr.tobytes())
 
 
@@ -272,8 +274,12 @@ def main():
     ap.add_argument("--height", type=int, default=256)
     ap.add_argument("--samples", type=int, default=256)
     ap.add_argument("--brick", type=int, default=8)
-    ap.add_argument("--dilate", type=int, default=0)
+    ap.add_argument("--dilate", "--brick-dilate", dest="dilate", type=int, default=0)
+    ap.add_argument("--warmup", type=int, default=0)
+    ap.add_argument("--reps", type=int, default=1)
     args = ap.parse_args()
+    if min(args.width, args.height, args.samples, args.brick, args.reps) < 1 or args.warmup < 0:
+        ap.error("dimensions, samples, brick and reps must be positive; warmup must be non-negative")
 
     n, data = load_volume(args.volume)
     data = np.ascontiguousarray(data, dtype=np.uint8).reshape(-1)
@@ -288,11 +294,11 @@ def main():
         bm, nb = build_bricks(data.reshape(n, n, n), args.brick, args.dilate if args.dilate > 0 else 1)
         brickMax = np.ascontiguousarray(bm.reshape(-1), dtype=np.uint8)
         brickMax_dev = cuda.to_device(brickMax)
-        brickW = args.brick / n
+        brickW = np.float32(args.brick) / np.float32(n)
     else:
         brickMax_dev = cuda.to_device(np.zeros(1, dtype=np.uint8))
         nb = 0
-        brickW = 0.0
+        brickW = np.float32(0.0)
 
     yaw = 0.0; pitch = 20.0; dist = 3.0
     cy = math.cos(pitch * math.pi / 180.0)
@@ -303,8 +309,8 @@ def main():
                         0.5 + math.cos(yr) * cy * dist], dtype=np.float32)
     cam_target = np.array([0.5, 0.5, 0.5], dtype=np.float32)
     cam_up = np.array([0.0, 1.0, 0.0], dtype=np.float32)
-    fov = 45.0
-    dt = 1.0 / args.samples
+    fov = np.float32(45.0)
+    dt = np.float32(1.0) / np.float32(args.samples)
     ess_mode = 1 if args.ess == "brick" else 0
 
     out_rgb = np.zeros(args.height * args.width * 3, dtype=np.float32)
@@ -316,20 +322,42 @@ def main():
     threads = (16, 16)
     blocks = ((args.width + 15) // 16, (args.height + 15) // 16)
 
-    shade_kernel[blocks, threads](
-        out_dev, lookups_dev, vol_dev, brickMax_dev, tf_dev, n, args.brick, nb, brickW,
-        np.float32(cam_pos[0]), np.float32(cam_pos[1]), np.float32(cam_pos[2]),
-        np.float32(cam_target[0]), np.float32(cam_target[1]), np.float32(cam_target[2]),
-        np.float32(cam_up[0]), np.float32(cam_up[1]), np.float32(cam_up[2]),
-        fov, args.width, args.height, args.samples, dt,
-        ess_mode, 8192,
-    )
+    def launch():
+        shade_kernel[blocks, threads](
+            out_dev, lookups_dev, vol_dev, brickMax_dev, tf_dev, n, args.brick, nb, brickW,
+            np.float32(cam_pos[0]), np.float32(cam_pos[1]), np.float32(cam_pos[2]),
+            np.float32(cam_target[0]), np.float32(cam_target[1]), np.float32(cam_target[2]),
+            np.float32(cam_up[0]), np.float32(cam_up[1]), np.float32(cam_up[2]),
+            fov, args.width, args.height, args.samples, dt,
+            ess_mode, 8192,
+        )
+
+    # Compile the specialization and perform its first launch before event timing.
+    first_start = time.perf_counter()
+    launch()
     cuda.synchronize()
+    first_launch_ms = (time.perf_counter() - first_start) * 1000
+    for _ in range(args.warmup):
+        launch()
+    cuda.synchronize()
+    ms_all = []
+    for _ in range(args.reps):
+        start, stop = cuda.event(timing=True), cuda.event(timing=True)
+        start.record()
+        launch()
+        stop.record()
+        stop.synchronize()
+        ms_all.append(float(cuda.event_elapsed_time(start, stop)))
 
     out_host = out_dev.copy_to_host()
     lookups_host = lookups_dev.copy_to_host()
     write_ppm(args.out, out_host, args.width, args.height)
-    print(f"numba done: {args.out}  lookups_total={int(lookups_host.sum())}")
+    print(json.dumps({"backend": "numba", "ess": args.ess, "n": n,
+                      "width": args.width, "height": args.height, "samples": args.samples,
+                      "brick": args.brick, "dilate": (args.dilate if args.dilate > 0 else 1) if args.ess == "brick" else 0,
+                      "warmup": args.warmup, "reps": args.reps,
+                      "first_launch_ms": first_launch_ms, "ms": float(np.median(ms_all)),
+                      "ms_all": ms_all, "lookups": int(lookups_host.sum()), "out": args.out}))
 
 
 if __name__ == "__main__":

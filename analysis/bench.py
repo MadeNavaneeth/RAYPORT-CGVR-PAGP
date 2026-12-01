@@ -17,13 +17,17 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import math
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -34,7 +38,7 @@ from imgdiff import read_ppm  # noqa: E402
 # Hardcoding ".exe" made it Windows-only, which would have blocked one of the
 # study's three architecture axes.
 EXE = ".exe" if os.name == "nt" else ""
-BIN = {b: os.path.join(ROOT, "build", "raycast_" + b + EXE) for b in ("cpu", "cuda", "simd")}
+BIN = {b: os.path.join(ROOT, "build", "raycast_" + b + EXE) for b in ("cpu", "cuda", "simd", "openacc")}
 
 
 def gpu_info() -> dict:
@@ -62,10 +66,12 @@ def gpu_health() -> dict:
         q = subprocess.run(
             ["nvidia-smi", "--query-gpu=temperature.gpu,pstate,clocks.sm,clocks.max.sm",
              "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=15).stdout.strip().split(",")
-        return {"temp_c": int(q[0]), "pstate": q[1].strip(),
-                "clock": int(q[2]), "clock_max": int(q[3])}
-    except Exception:
+            capture_output=True, text=True, timeout=15, check=True).stdout.strip().splitlines()[0].split(",")
+        # Newer drivers can report decimal temperatures (for example 52.69).
+        # Parsing with int() used to fail silently and disable the thermal guard.
+        return {"temp_c": float(q[0]), "pstate": q[1].strip(),
+                "clock": int(float(q[2])), "clock_max": int(float(q[3]))}
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
         return {}
 
 
@@ -75,6 +81,30 @@ def git_sha() -> str:
                               capture_output=True, text=True, timeout=10).stdout.strip() or "no-git"
     except Exception:
         return "no-git"
+
+
+def provenance(matrix):
+    """Fingerprint the actual inputs, including uncommitted source and binaries."""
+    paths = [matrix, __file__, 'kernels/cpu/raycast_cpu.cpp',
+             'kernels/cuda/raycast_cuda.cu', 'kernels/numba/volume_numba.py',
+             'kernels/mpi/volume_mpi.py', 'kernels/openacc/raycast_openacc.cpp',
+             'kernels/simd/raycast_simd.cpp', 'kernels/common/raycast_kernel.hpp',
+             'kernels/common/volume.hpp']
+    paths += [str(p) for p in Path(ROOT).glob('build/raycast*') if p.is_file()]
+    hashes = {}
+    for name in paths:
+        path = Path(name)
+        if not path.is_absolute():
+            path = Path(ROOT) / path
+        if path.is_file():
+            hashes[os.path.relpath(path, ROOT).replace('\\', '/')] = hashlib.sha256(path.read_bytes()).hexdigest()
+    try:
+        result = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT,
+                                capture_output=True, text=True, timeout=10, check=True)
+        dirty = bool(result.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        dirty = None
+    return {'git_dirty': dirty, 'sha256': hashes}
 
 
 def dist_stats(ms_all, fallback: float):
@@ -135,6 +165,11 @@ def main() -> int:
                     help="seconds to idle between configurations. On a laptop chassis a "
                          "dense sweep heats the die faster than it can shed heat; without "
                          "this the later rows throttle (finding F15)")
+    ap.add_argument("--mpi-ranks", type=int, default=2, help="MPI ranks for MPI configurations")
+    ap.add_argument("--openacc-device", choices=["host", "nvidia"], default="host",
+                    help="OpenACC device to request and verify (default: host)")
+    ap.add_argument("--openacc-runtime-dir", default=None,
+                    help="directory containing OpenACC runtime libraries, if not on PATH")
     args = ap.parse_args()
 
     with open(args.matrix, "r", encoding="utf-8") as f:
@@ -146,8 +181,11 @@ def main() -> int:
               f"{[e['id'] for e in matrix['experiments']]}")
         return 2
 
-    reps = args.reps or exp.get("reps", matrix["reps"])
+    reps = args.reps if args.reps is not None else exp.get("reps", matrix["reps"])
     warmup = exp.get("warmup", matrix.get("warmup", 0))
+    if reps < 1 or warmup < 0 or args.mpi_ranks < 1:
+        print("reps and mpi-ranks must be positive and warmup must be non-negative")
+        return 2
     # Experiment-level keys win; otherwise inherit from the matrix root.
     exp.setdefault("backends", matrix["backends"])
     exp.setdefault("cuda_blocks", matrix.get("cuda_blocks", [[16, 16]]))
@@ -161,6 +199,7 @@ def main() -> int:
         "run_id": run_id, "experiment": args.exp, "reps": reps,
         "git": git_sha(), "host": platform.node(), "python": platform.python_version(),
         "started_utc": datetime.now(timezone.utc).isoformat(), **gpu_info(),
+        "arguments": vars(args), **provenance(args.matrix),
     }
     with open(os.path.join(outdir, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
@@ -169,8 +208,15 @@ def main() -> int:
     # ---- thermal gate. Only relevant when the experiment actually uses the GPU: the
     # SIMD/CPU rungs are blocked for no reason if the card happens to be hot from
     # something else, which is exactly what happened the first time this ran.
-    uses_gpu = "cuda" in exp["backends"]
+    gpu_backends = {"cuda", "numba"}
+    if args.openacc_device == "nvidia":
+        gpu_backends.add("openacc")
+    uses_gpu = any(backend in gpu_backends for backend in exp["backends"])
     h0 = gpu_health() if uses_gpu else {}
+    if uses_gpu and not h0 and not args.force:
+        print("Cannot read GPU health; refusing to run without a thermal check. "
+              "Use --force only for a diagnostic run.")
+        return 3
     if h0:
         too_hot = h0["temp_c"] >= args.max_temp
         idle = h0["pstate"] != "P0" or h0["clock"] < 0.75 * h0["clock_max"]
@@ -215,6 +261,7 @@ def main() -> int:
         vol_path = os.path.join(ROOT, vol_path_rel.replace("/", os.sep))
         if not os.path.exists(vol_path):
             print(f"  skip (missing volume) {vol_path_rel}")
+            rows.append({"backend": "", "tag": vol_path_rel, "status": "failed", "error": "missing volume"})
             continue
         vtag = os.path.splitext(os.path.basename(vol_path_rel))[0]
         for (w, h) in exp["images"]:
@@ -223,6 +270,9 @@ def main() -> int:
                     blocks = exp.get("cuda_blocks", [[16, 16]]) if backend == "cuda" else [[0, 0]]
                     for (bx, by) in blocks:
                         for ess in ess_list:
+                            allowed = exp.get("modes_by_backend", {}).get(backend)
+                            if allowed is not None and ess not in allowed:
+                                continue
                             tag = f"{vtag}_{w}x{h}_s{samples}_{ess}"
                             # Brick size must appear in the tag: a robustness sweep reuses
                             # one volume path with several brick sizes, and without this the
@@ -232,10 +282,24 @@ def main() -> int:
                             if backend == "cuda":
                                 tag += f"_b{bx}x{by}"
                             img = os.path.join(outdir, f"{backend}_{tag}.ppm")
-                            cmd = [BIN[backend], "--volume", vol_path, "--out", img,
+                            if backend == "numba":
+                                prefix = [sys.executable, os.path.join(ROOT, "kernels", "numba", "volume_numba.py")]
+                            elif backend == "mpi":
+                                mpiexec = shutil.which("mpiexec") or shutil.which("mpirun")
+                                if not mpiexec:
+                                    rows.append({"backend": backend, "tag": tag, "status": "failed", "error": "MPI launcher not found"})
+                                    continue
+                                prefix = [mpiexec, "-n", str(args.mpi_ranks), sys.executable,
+                                          os.path.join(ROOT, "kernels", "mpi", "volume_mpi.py")]
+                            else:
+                                prefix = [BIN[backend]]
+                            cmd = prefix + ["--volume", vol_path, "--out", img,
                                    "--ess", ess, "--width", str(w), "--height", str(h),
                                    "--samples", str(samples), "--reps", str(reps),
                                    "--warmup", str(warmup)]
+                            if backend == "mpi":
+                                # MPI currently implements only dense rendering.
+                                cmd[cmd.index("--ess"):cmd.index("--ess") + 2] = []
                             if backend == "cuda":
                                 cmd += ["--blockx", str(bx), "--blocky", str(by)]
                             dil = exp.get("brick_dilate")
@@ -243,15 +307,40 @@ def main() -> int:
                                 cmd += ["--brick-dilate", str(dil)]
                             if vol_brick is not None and ess != "dense":
                                 cmd += ["--brick", str(vol_brick)]
-                            hh = gpu_health() if uses_gpu else {}
+                            hh = gpu_health() if backend in gpu_backends else {}
+                            if backend in gpu_backends and not args.force and (
+                                not hh or hh["temp_c"] >= args.max_temp
+                            ):
+                                reason = "GPU health unavailable" if not hh else "GPU at or above temperature limit"
+                                print(f"  FAIL {backend}/{tag}: {reason}")
+                                rows.append({"backend": backend, "tag": tag, "status": "failed", "error": reason})
+                                continue
                             t0 = time.time()
-                            p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+                            env = os.environ.copy()
+                            if backend == "openacc":
+                                env["ACC_DEVICE_TYPE"] = args.openacc_device
+                                if args.openacc_runtime_dir:
+                                    env["PATH"] = os.path.abspath(args.openacc_runtime_dir) + os.pathsep + env.get("PATH", "")
+                            try:
+                                p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
+                                                   env=env, timeout=600)
+                            except (OSError, subprocess.TimeoutExpired) as exc:
+                                rows.append({"backend": backend, "tag": tag, "status": "failed", "error": str(exc)})
+                                print(f"  FAIL {backend}/{tag}: {exc}")
+                                continue
                             wall = time.time() - t0
+                            hh_after = gpu_health() if backend in gpu_backends else {}
                             rec = parse_run(p.stdout)
-                            if rec is None:
+                            if (p.returncode != 0 or rec is None or not os.path.isfile(img) or
+                                rec.get("backend") != backend or
+                                rec.get("ess") != ess or
+                                len(rec.get("ms_all", [])) != reps or
+                                any(not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in rec.get("ms_all", [])) or
+                                (backend == "openacc" and rec.get("device_kind") != args.openacc_device) or
+                                (backend in gpu_backends and not hh_after and not args.force)):
                                 print(f"  FAIL {backend}/{tag}: {p.stderr.strip()[:200]}")
                                 rows.append({"backend": backend, "tag": tag, "status": "failed",
-                                             "error": p.stderr.strip()[:300]})
+                                             "error": p.stderr.strip()[:300] or "output, device, mode, or health check failed"})
                                 continue
                             unimplemented = "not implemented yet" in p.stderr
                             med, iqr, mn, mx, nrep = dist_stats(rec.get("ms_all"), rec.get("ms"))
@@ -261,11 +350,18 @@ def main() -> int:
                                 "samples": samples, "ess": ess,
                                 "brick": rec.get("brick"), "dilate": rec.get("dilate"),
                                 "block": rec.get("block", ""),
+                                "device_kind": rec.get("device_kind", "nvidia" if backend in ("cuda", "numba") else "cpu"),
+                                "ranks": rec.get("ranks", ""),
+                                "timing_scope": rec.get("timing_scope", "renderer kernel"),
+                                "first_launch_ms": rec.get("first_launch_ms", ""),
                                 "ms": med, "ms_median": med, "ms_iqr": round(iqr, 4),
                                 "ms_min": mn, "ms_max": mx, "n_reps": nrep,
                                 "lookups": rec.get("lookups"), "mtpl": rec.get("mtpl"),
                                 "temp_c": hh.get("temp_c"),
-                                "throttled": "1" if hh.get("temp_c", 0) >= args.max_temp else "0",
+                                "temp_after_c": hh_after.get("temp_c"),
+                                "clock_before_mhz": hh.get("clock"),
+                                "clock_after_mhz": hh_after.get("clock"),
+                                "throttled": "1" if max(hh.get("temp_c", 0), hh_after.get("temp_c", 0)) >= args.max_temp else "0",
                                 "l2_mb": rec.get("l2_mb"), "sm_count": rec.get("sm_count"),
                                 "peak_gbps": rec.get("peak_gbps"),
                                 "volume_mb": rec.get("volume_mb"),
@@ -295,7 +391,7 @@ def main() -> int:
             continue
         key = (r["backend"], r["volume"], r["width"], r["height"], r["samples"], r.get("block", ""))
         if r["ess"] != "dense" and key in ref:
-            p, mx = psnr(ref[key], r["image"])
+            p, mx = psnr(os.path.join(ROOT, ref[key]), os.path.join(ROOT, r["image"]))
             r["psnr_vs_dense"], r["maxdiff_vs_dense"] = p, mx
 
     # ---- post-process: cross-backend equivalence, same config
@@ -318,7 +414,7 @@ def main() -> int:
             continue
         twin = by_tag.get(canon(r["tag"]), {}).get("cuda")
         if twin is not None and twin is not r:
-            p, mx = psnr(twin["image"], r["image"])
+            p, mx = psnr(os.path.join(ROOT, twin["image"]), os.path.join(ROOT, r["image"]))
             r["psnr_vs_cuda"], r["maxdiff_vs_cuda"] = p, mx
 
     # ---- equivalence against the CPU reference, for EVERY other backend.
@@ -329,8 +425,22 @@ def main() -> int:
             continue
         ref = by_tag.get(canon(r["tag"]), {}).get("cpu")
         if ref is not None and ref is not r:
-            p, mx = psnr(ref["image"], r["image"])
+            p, mx = psnr(os.path.join(ROOT, ref["image"]), os.path.join(ROOT, r["image"]))
             r["psnr_vs_cpu"], r["maxdiff_vs_cpu"] = p, mx
+
+    image_mismatches = []
+    if exp.get("require_exact_ess", False):
+        for r in rows:
+            if r.get("status") == "ok" and r.get("ess") != "dense" and r.get("maxdiff_vs_dense") != 0:
+                image_mismatches.append((r["backend"], r["tag"], "dense", r.get("maxdiff_vs_dense")))
+    tolerance = exp.get("cross_backend_tolerance")
+    if tolerance is not None:
+        for r in rows:
+            if r.get("status") != "ok" or r.get("backend") == "cpu":
+                continue
+            diff = r.get("maxdiff_vs_cpu")
+            if diff is None or diff < 0 or diff > tolerance:
+                image_mismatches.append((r["backend"], r["tag"], "cpu", diff))
 
     # ---- post-process: cross-backend WORK equivalence.
     # `lookups` (trilinear samples executed) must agree across backends for the same
@@ -360,13 +470,13 @@ def main() -> int:
             print(f"  {backend:5s} {tag:44s} {mine} vs {theirs}  (rel {rel:.2e})")
 
     cols = ["backend", "tag", "volume", "n", "width", "height", "samples", "ess",
-            "brick", "dilate", "block",
+            "brick", "dilate", "block", "device_kind", "ranks", "timing_scope", "first_launch_ms",
             "ms", "ms_median", "ms_iqr", "ms_min", "ms_max", "n_reps",
-            "lookups", "lookups_match", "mtpl", "temp_c", "throttled",
+            "lookups", "lookups_match", "mtpl", "temp_c", "temp_after_c", "clock_before_mhz", "clock_after_mhz", "throttled",
             "l2_mb", "sm_count", "peak_gbps", "volume_mb", "demand_gbps", "pct_peak",
             "psnr_vs_dense", "maxdiff_vs_dense",
             "psnr_vs_cpu", "maxdiff_vs_cpu",
-            "psnr_vs_cuda", "maxdiff_vs_cuda", "sum", "wall_s", "status", "image"]
+            "psnr_vs_cuda", "maxdiff_vs_cuda", "sum", "wall_s", "status", "error", "image"]
     csv_path = os.path.join(outdir, "results.csv")
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         wtr = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
@@ -376,7 +486,7 @@ def main() -> int:
     print(f"\n{len(rows)} rows -> {os.path.relpath(csv_path, ROOT)}")
     print(f"manifest   -> experiments/{run_id}/manifest.json")
 
-    temps = [r["temp_c"] for r in rows if isinstance(r.get("temp_c"), int)]
+    temps = [r["temp_c"] for r in rows if isinstance(r.get("temp_c"), (int, float))]
     hot_rows = sum(1 for r in rows if r.get("throttled") == "1")
     if temps:
         print(f"GPU temp over the sweep: {min(temps)}-{max(temps)} C "
@@ -391,6 +501,9 @@ def main() -> int:
         return 1
     if lookups_mismatch:
         print("FAIL: cross-backend work mismatch (see above)")
+        return 1
+    if image_mismatches:
+        print(f"FAIL: {len(image_mismatches)} image equivalence check(s) failed: {image_mismatches}")
         return 1
     return 0
 

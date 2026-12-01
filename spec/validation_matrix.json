@@ -1,0 +1,50 @@
+{
+  "description": "Matched ESS benchmark and cross-backend correctness checks",
+  "reps": 30,
+  "warmup": 10,
+  "backends": ["cpu", "cuda"],
+  "cuda_blocks": [[16, 16]],
+  "experiments": [
+    {
+      "id": "E16_matched_ess",
+      "description": "Same volume, camera, image size, samples, brick size and exactness gate for four ESS modes",
+      "volumes": ["data/vol/s128_f005.vol", "data/vol/s128_f015.vol", "data/vol/s128_f060.vol"],
+      "images": [[512, 512]],
+      "samples": [256],
+      "backends": ["cpu", "cuda"],
+      "ess": ["dense", "brick", "octree", "dm"],
+      "brick_dilate": 1,
+      "cuda_blocks": [[16, 16]],
+      "require_exact_ess": true,
+      "cross_backend_tolerance": 1
+    },
+    {
+      "id": "E17_backend_validation",
+      "description": "Correctness and measured timing on common supported modes; MPI is dense-only",
+      "volumes": ["data/vol/s128_f005.vol", "data/vol/s128_f060.vol"],
+      "images": [[64, 64]],
+      "samples": [128],
+      "backends": ["cpu", "cuda", "simd", "numba", "openacc", "mpi"],
+      "ess": ["dense", "brick"],
+      "modes_by_backend": {"mpi": ["dense"]},
+      "brick_dilate": 1,
+      "warmup": 2,
+      "reps": 3,
+      "cuda_blocks": [[16, 16]],
+      "require_exact_ess": true,
+      "cross_backend_tolerance": 1
+    },
+    {
+      "id": "E18_mpi_scaling",
+      "description": "Repeat with --mpi-ranks 1, 2 and 4; MPI time includes rendering, gathering and lookup reduction",
+      "volumes": ["data/vol/s128_f015.vol"],
+      "images": [[128, 128]],
+      "samples": [128],
+      "backends": ["cpu", "mpi"],
+      "ess": ["dense"],
+      "warmup": 1,
+      "reps": 5,
+      "cross_backend_tolerance": 1
+    }
+  ]
+}

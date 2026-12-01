@@ -5,16 +5,20 @@ empty-space skipping in direct volume rendering. A ray is traced for every outpu
 pixel. The renderer compares sampling the full ray with skipping regions that cannot
 contribute to the image.
 
-The project includes a scalar CPU reference, a CUDA implementation, an AVX2 CPU
-implementation, and experimental Numba CUDA and MPI implementations. The CUDA and
-CPU paths support dense, brick, octree and distance-map modes. The checks and
-performance measurements have different scopes; see [Findings](docs/FINDINGS.md).
+The project includes a scalar CPU reference, CUDA, AVX2, Numba CUDA, MPI and an
+independent OpenACC implementation. CUDA and CPU support dense, brick, octree and
+distance-map modes; OpenACC and Numba support dense and brick; MPI supports dense.
+The OpenACC implementation has been tested on the CPU host only. The checks and
+performance measurements have different scopes; see [Validation](docs/VALIDATION.md).
 
 ## Presentation
 
 - [PAGP Lab EL Phase 2 presentation](docs/presentations/RayPort_PAGP_Lab_Phase_2.pptx)
 - [Earlier presentation versions](docs/presentations/archive/)
 - [PAGP and CGVR syllabi](docs/course/)
+
+The presentation predates the implementation and measurements in
+[Validation](docs/VALIDATION.md); use that document for the latest status.
 
 ## What the project shows
 
@@ -29,9 +33,9 @@ sample phase and using a conservative occupancy mask. CPU versus CUDA comparison
 use a declared one-level tolerance; exact dense-versus-skipping comparisons are
 within the same backend. See F1 and F4 in [Findings](docs/FINDINGS.md).
 
-Results are currently limited to one measured GPU. MPI and Numba have narrower
-correctness checks, OpenACC has no completed result, and the skipping modes have not
-yet been ranked using one matched experiment. Recorded CSV results and manifests
+Results are currently limited to one measured GPU. A matched experiment now compares
+all four skipping modes, and a separate small test checks all six implementations.
+OpenACC GPU offload and testing on a second GPU remain open. Recorded CSV results and manifests
 are in `experiments/`; rendered images and generated volumes are excluded from Git.
 See [excluded runs](spec/EXCLUDED.txt) before analyzing the logs.
 
@@ -69,6 +73,7 @@ provided for further testing and is not verified on Linux in this repository.
 | `experiments/` | Recorded result tables and run manifests |
 | `spec/` | Kernel contract, experiment matrix and exclusions |
 | `docs/FINDINGS.md` | Results log and corrections |
+| `docs/VALIDATION.md` | Implementation coverage, new measurements and reproduction steps |
 | `docs/presentations/` | Current and earlier slide decks |
 | `docs/papers/` | Literature index with links to original papers |
 | `docs/paper/` | Draft manuscript and bibliography, not submission-ready |

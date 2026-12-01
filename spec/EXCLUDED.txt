@@ -14,3 +14,4 @@
 20261118T174404Z   # E10_robustness, thermally throttled: 85-86 C, SW Thermal Slowdown active. Predates the temperature guard, so it is not self-flagging. See FINDINGS F15. Superseded by 20261118T184604Z.
 20261118T184352Z   # E10_robustness, partially throttled: 9 of 32 rows at/above 80 C. Self-flagged in its own CSV. Superseded by 20261118T184604Z.
 20261118T215822Z   # E10_robustness REPLICATE attempt, 29 of 32 rows at/above 80 C. Started at 70 C (warmer baseline than the 57 C first run) and could not stay under the limit even with --cooldown 5. Self-flagged. See FINDINGS F19: replication for the interaction test is blocked on this chassis.
+20261201T034012Z   # E17 validation failed: Numba brick sampled two extra locations due to float precision. Corrected in the implementation; superseded by 20261201T034151Z.

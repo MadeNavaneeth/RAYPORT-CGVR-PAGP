@@ -1,0 +1,21 @@
+{
+  "run_id": "20261201T034012Z",
+  "experiment": "E17_backend_validation",
+  "reps": 3,
+  "git": "465b864",
+  "host": "Navaneeth",
+  "python": "3.12.3",
+  "started_utc": "2026-12-01T03:40:12.613229+00:00",
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "vram_mib": "8192",
+  "driver": "621.40",
+  "clock_sm": "210",
+  "clock_max_sm": "1785",
+  "temp_c": "50.47",
+  "health_at_start": {
+    "temp_c": 50.62,
+    "pstate": "P8",
+    "clock": 210,
+    "clock_max": 1785
+  }
+}
