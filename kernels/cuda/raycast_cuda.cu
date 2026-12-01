@@ -173,11 +173,14 @@ int main(int argc, char** argv) {
     CUDA_CHECK(cudaMalloc(&dLookups, sizeof(unsigned long long)));
     CUDA_CHECK(cudaMemset(dLookups, 0, sizeof(unsigned long long)));
 
-    auto renderOnce = [&]() -> float {
+    auto renderOnce = [&](double* hostMs = nullptr) -> float {
+        const auto hostStart = std::chrono::steady_clock::now();
         CUDA_CHECK(cudaEventRecord(ev0));
         renderKernel<<<grid, block>>>(scene, dOut, dLookups);
         CUDA_CHECK(cudaEventRecord(ev1));
         CUDA_CHECK(cudaEventSynchronize(ev1));
+        const auto hostEnd = std::chrono::steady_clock::now();
+        if (hostMs) *hostMs = std::chrono::duration<double, std::milli>(hostEnd - hostStart).count();
         float m = 0.f;
         CUDA_CHECK(cudaEventElapsedTime(&m, ev0, ev1));
         CUDA_CHECK(cudaGetLastError());
@@ -194,19 +197,26 @@ int main(int argc, char** argv) {
     // check caught between this counter and the CPU's.
     CUDA_CHECK(cudaMemset(dLookups, 0, sizeof(unsigned long long)));
 
-    std::vector<double> msAll;
+    std::vector<double> msAll, hostMsAll;
     msAll.reserve((size_t)reps);
-    for (int rep = 0; rep < reps; ++rep) msAll.push_back((double)renderOnce());
+    hostMsAll.reserve((size_t)reps);
+    for (int rep = 0; rep < reps; ++rep) {
+        double hostMs = 0.0;
+        msAll.push_back((double)renderOnce(&hostMs));
+        hostMsAll.push_back(hostMs);
+    }
 
     std::vector<double> sortedMs = msAll;
     std::sort(sortedMs.begin(), sortedMs.end());
     ms = (float)sortedMs[sortedMs.size() / 2];
 
-    std::string msJson;
+    std::string msJson, hostMsJson;
     char buf[32];
     for (size_t i = 0; i < msAll.size(); ++i) {
         std::snprintf(buf, sizeof(buf), "%s%.4f", i ? "," : "", msAll[i]);
         msJson += buf;
+        std::snprintf(buf, sizeof(buf), "%s%.6f", i ? "," : "", hostMsAll[i]);
+        hostMsJson += buf;
     }
 
     std::vector<uint8_t> rgb(outBytes);
@@ -273,7 +283,7 @@ int main(int argc, char** argv) {
                 "\"warmup\":%d,\"reps\":%d,\"block\":\"%dx%d\","
                 "\"l2_mb\":%.2f,\"sm_count\":%d,\"peak_gbps\":%.1f,"
                 "\"volume_mb\":%.2f,\"demand_gbps\":%.2f,\"pct_peak\":%.2f,"
-                "\"ms\":%.3f,\"ms_all\":[%s],\"lookups\":%llu,\"mtpl\":%.3f,"
+                "\"ms\":%.3f,\"ms_all\":[%s],\"host_ms_all\":[%s],\"lookups\":%llu,\"mtpl\":%.3f,"
                 "\"sum\":%llu,\"out\":\"%s\"}\n",
                 prop.name, prop.major, prop.minor, essName.c_str(),
                 vol.n, cam.width, cam.height, samples, brickEdge, brickDilate,
@@ -281,7 +291,7 @@ int main(int argc, char** argv) {
                 l2Mb, prop.multiProcessorCount, peakGbps,
                 (double)vol.data.size() / (1024.0 * 1024.0), demandGbps,
                 peakGbps > 0.0 ? (100.0 * demandGbps / peakGbps) : 0.0,
-                ms, msJson.c_str(), lookups, mtpl, sum,
+                ms, msJson.c_str(), hostMsJson.c_str(), lookups, mtpl, sum,
                 jsonEscape(outPath).c_str());
 
     cudaFree(dData); cudaFree(dBrick); cudaFree(dTF); cudaFree(dOut);

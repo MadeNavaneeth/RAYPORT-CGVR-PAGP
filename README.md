@@ -8,7 +8,7 @@ contribute to the image.
 The project includes a scalar CPU reference, CUDA, AVX2, Numba CUDA, MPI and an
 independent OpenACC implementation. CUDA and CPU support dense, brick, octree and
 distance-map modes; OpenACC and Numba support dense and brick; MPI supports dense.
-The OpenACC implementation has been tested on the CPU host only. The checks and
+OpenACC has been tested on both the CPU host and NVIDIA GPU using GCC in WSL 2. The checks and
 performance measurements have different scopes; see [Validation](docs/VALIDATION.md).
 
 ## Presentation
@@ -35,7 +35,7 @@ within the same backend. See F1 and F4 in [Findings](docs/FINDINGS.md).
 
 Results are currently limited to one measured GPU. A matched experiment now compares
 all four skipping modes, and a separate small test checks all six implementations.
-OpenACC GPU offload and testing on a second GPU remain open. Recorded CSV results and manifests
+Testing with NVIDIA's OpenACC compiler and on a second GPU remains open. Recorded CSV results and manifests
 are in `experiments/`; rendered images and generated volumes are excluded from Git.
 See [excluded runs](spec/EXCLUDED.txt) before analyzing the logs.
 

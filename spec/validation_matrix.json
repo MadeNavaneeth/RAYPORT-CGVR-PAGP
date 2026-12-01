@@ -19,6 +19,20 @@
       "cross_backend_tolerance": 1
     },
     {
+      "id": "E20_gpu_models",
+      "description": "CPU reference, CUDA and OpenACC GPU on the same WSL system; both GPU timings observed from the host",
+      "volumes": ["data/vol/s128_f005.vol", "data/vol/s128_f015.vol", "data/vol/s128_f060.vol"],
+      "images": [[512, 512]],
+      "samples": [256],
+      "backends": ["cpu", "cuda", "openacc"],
+      "ess": ["dense", "brick"],
+      "brick_dilate": 1,
+      "cuda_blocks": [[16, 16]],
+      "cuda_host_timing": true,
+      "require_exact_ess": true,
+      "cross_backend_tolerance": 1
+    },
+    {
       "id": "E17_backend_validation",
       "description": "Correctness and measured timing on common supported modes; MPI is dense-only",
       "volumes": ["data/vol/s128_f005.vol", "data/vol/s128_f060.vol"],
@@ -44,6 +58,18 @@
       "ess": ["dense"],
       "warmup": 1,
       "reps": 5,
+      "cross_backend_tolerance": 1
+    },
+    {
+      "id": "E19_openacc_gpu",
+      "description": "OpenACC GPU dense and brick versus scalar reference on the E16 input settings",
+      "volumes": ["data/vol/s128_f005.vol", "data/vol/s128_f015.vol", "data/vol/s128_f060.vol"],
+      "images": [[512, 512]],
+      "samples": [256],
+      "backends": ["cpu", "openacc"],
+      "ess": ["dense", "brick"],
+      "brick_dilate": 1,
+      "require_exact_ess": true,
       "cross_backend_tolerance": 1
     }
   ]

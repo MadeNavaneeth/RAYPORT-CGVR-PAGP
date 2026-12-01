@@ -10,7 +10,7 @@ claim that brick skipping, octrees or distance maps are newly invented algorithm
 | CUDA C++ | dense, brick, octree, distance map | E16 and E17, RTX 3070 Ti Laptop GPU |
 | AVX2 C++ | dense, brick | E17 |
 | Numba CUDA | dense, brick | E17, same GPU |
-| OpenACC C++ | dense, brick | E17 on GCC's CPU host device; GPU offload is unverified |
+| OpenACC C++ | dense, brick | E17 on GCC's CPU host; E19 and E20 on NVIDIA GPU via GCC / WSL 2 |
 | MPI Python | dense | E17 with 2 ranks; E18 with 1, 2 and 4 ranks |
 
 OpenACC has its own ray-marching loop and shares volume loading and brick-mask
@@ -20,6 +20,50 @@ CUDA event timings. MPI uses typed image gathering and reports maximum-rank rend
 gather and lookup-reduction time, excluding volume loading and broadcast. These
 timing scopes are different, so cross-language timing ratios are not a fair measure
 of programming model alone.
+
+## OpenACC GPU and CUDA comparison
+
+E20 ran on the same RTX 3070 Ti Laptop GPU and WSL 2 Ubuntu environment. OpenACC
+used GCC 13.3's NVPTX offload; CUDA used nvcc 12.9. The matrix used the same three
+128³ volumes, 512×512 output, 256 samples, 8³ bricks with one-voxel dilation,
+10 warm-ups and 30 measured runs. Median host-observed iteration times in ms:
+
+| Nominal fill | CUDA dense | OpenACC dense | CUDA brick | OpenACC brick |
+| --- | ---: | ---: | ---: | ---: |
+| 0.05 | 0.488 | 1.453 | 0.257 | 1.229 |
+| 0.15 | 0.466 | 1.279 | 0.282 | 1.091 |
+| 0.60 | 0.153 | 0.792 | 0.202 | 0.907 |
+
+OpenACC reported `device_kind=nvidia`. Within each GPU backend, brick output
+matched its dense image exactly. All CPU/GPU comparisons stayed within one 8-bit
+level, and measured lookup counts passed the work-equivalence check. These are
+elapsed times around launch and synchronization, excluding initialization, volume
+transfer and preprocessing. CUDA timing includes its event operations; OpenACC
+also includes its lookup reduction. Different compiler implementations and
+reduction methods affect the result, so these figures are a comparison of these
+implementations, not a general ranking of CUDA and OpenACC. GPU clocks were not
+locked and the experiment covers one GPU. The NVIDIA HPC SDK compiler is untested.
+See [E20 results](../experiments/20261201T035738Z/results.csv) and
+[manifest](../experiments/20261201T035738Z/manifest.json), and the earlier
+[E19 results](../experiments/20261201T035522Z/results.csv).
+E19's OpenACC `timing_scope` field says "renderer kernel", but those values are
+host-observed launch, wait and reduction times. In E20, the CUDA `demand_gbps`
+and `pct_peak` fields still use CUDA event timings, not the host-observed times
+shown in the table.
+
+For the tested GCC build, install `g++-13`, `gcc-13-offload-nvptx`, and
+`libgomp-plugin-nvptx1` in an Ubuntu 24.04 WSL 2 instance with NVIDIA GPU access.
+Run `bash tools/build_openacc_gcc.sh`, compile the CPU and CUDA binaries, then run:
+
+```bash
+export LD_LIBRARY_PATH=/usr/lib/wsl/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+export PATH=/usr/lib/wsl/lib:$PATH
+python3 analysis/bench.py --matrix spec/validation_matrix.json --exp E20_gpu_models --openacc-device nvidia --cooldown 0.2
+```
+
+The GCC script disables control-flow and stack-protector instrumentation because
+the tested Ubuntu GCC NVPTX offload otherwise failed to compile or link device code.
+The separately provided NVIDIA `nvc++` build remains untested.
 
 ## Matched skipping experiment
 
@@ -83,6 +127,6 @@ python analysis\bench.py --matrix spec\validation_matrix.json --exp E18_mpi_scal
 The harness fails an experiment when the renderer fails, an image check fails, or
 the specified work-equivalence check fails. GPU runs require readable temperature
 telemetry unless explicitly forced. Manifests record the arguments, dirty Git state
-and SHA-256 hashes of the source and available renderer binaries. The Linux NVIDIA
-OpenACC build script is provided, but has not been compiled or tested here; verify
-`device_kind` and image equality on that hardware before reporting GPU results.
+and SHA-256 hashes of the source and available renderer binaries. The separate
+NVIDIA HPC SDK OpenACC build script is untested; verify `device_kind` and image
+equality on new hardware before reporting results.

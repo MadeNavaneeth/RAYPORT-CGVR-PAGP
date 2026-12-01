@@ -2,17 +2,8 @@
 #
 # RayPort — Linux build (Colab, Kaggle, WSL2, any Linux box).
 #
-# ⚠️  STATUS: AUTHORED BUT NEVER EXECUTED ON LINUX.
-#     This machine has no usable Linux environment (WSL2 returns
-#     Wsl/E_ACCESS_DENIED and there is no g++/nvcc on PATH), so the author could not
-#     run this script. The C++ and CUDA sources *should* be portable — they use only
-#     <cstdio>, <cmath>, <vector>, <string>, <chrono>, <algorithm> and the CUDA
-#     runtime — and bench.py was just fixed to stop hardcoding ".exe". But "should be
-#     portable" is not "was compiled".
-#
-#     Therefore: the FIRST thing to run on Colab is this script, and the first thing
-#     to check is that it says BUILD OK. If it does not, fix it here rather than
-#     working around it — every number on that machine depends on this.
+# The CPU and CUDA sources have been compiled and tested under WSL 2. This
+# particular build script has not yet been validated on Colab or another Linux host.
 #
 set -euo pipefail
 cd "$(dirname "$0")/.."

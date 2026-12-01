@@ -331,11 +331,13 @@ def main() -> int:
                             wall = time.time() - t0
                             hh_after = gpu_health() if backend in gpu_backends else {}
                             rec = parse_run(p.stdout)
+                            host_timing = backend == "cuda" and exp.get("cuda_host_timing", False)
+                            times = rec.get("host_ms_all" if host_timing else "ms_all", []) if rec else []
                             if (p.returncode != 0 or rec is None or not os.path.isfile(img) or
                                 rec.get("backend") != backend or
                                 rec.get("ess") != ess or
-                                len(rec.get("ms_all", [])) != reps or
-                                any(not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in rec.get("ms_all", [])) or
+                                len(times) != reps or
+                                any(not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in times) or
                                 (backend == "openacc" and rec.get("device_kind") != args.openacc_device) or
                                 (backend in gpu_backends and not hh_after and not args.force)):
                                 print(f"  FAIL {backend}/{tag}: {p.stderr.strip()[:200]}")
@@ -343,7 +345,7 @@ def main() -> int:
                                              "error": p.stderr.strip()[:300] or "output, device, mode, or health check failed"})
                                 continue
                             unimplemented = "not implemented yet" in p.stderr
-                            med, iqr, mn, mx, nrep = dist_stats(rec.get("ms_all"), rec.get("ms"))
+                            med, iqr, mn, mx, nrep = dist_stats(times, rec.get("ms"))
                             rows.append({
                                 "backend": backend, "tag": tag, "volume": vol_path_rel,
                                 "n": rec.get("n"), "width": w, "height": h,
@@ -352,11 +354,13 @@ def main() -> int:
                                 "block": rec.get("block", ""),
                                 "device_kind": rec.get("device_kind", "nvidia" if backend in ("cuda", "numba") else "cpu"),
                                 "ranks": rec.get("ranks", ""),
-                                "timing_scope": rec.get("timing_scope", "renderer kernel"),
+                                "timing_scope": ("host observed CUDA launch + event synchronization" if host_timing else
+                                                 "host observed OpenACC launch + wait + lookup reduction" if backend == "openacc" else
+                                                 rec.get("timing_scope", "renderer kernel")),
                                 "first_launch_ms": rec.get("first_launch_ms", ""),
                                 "ms": med, "ms_median": med, "ms_iqr": round(iqr, 4),
                                 "ms_min": mn, "ms_max": mx, "n_reps": nrep,
-                                "lookups": rec.get("lookups"), "mtpl": rec.get("mtpl"),
+                                "lookups": rec.get("lookups"), "mtpl": None if host_timing else rec.get("mtpl"),
                                 "temp_c": hh.get("temp_c"),
                                 "temp_after_c": hh_after.get("temp_c"),
                                 "clock_before_mhz": hh.get("clock"),
