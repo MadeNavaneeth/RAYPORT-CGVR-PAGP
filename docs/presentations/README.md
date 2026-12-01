@@ -1,9 +1,9 @@
 # Presentations
 
-[`RayPort_Faculty_Copy_Implementation.pptx`](RayPort_Faculty_Copy_Implementation.pptx)
-is the latest 15-slide faculty copy. It contains the single-slide literature
-table, methodology flowchart, implementation details and GPU results. The other
-`RayPort_Faculty_Copy*.pptx` files retain earlier faculty versions.
+[`RayPort_Faculty_Blue.pptx`](RayPort_Faculty_Blue.pptx) is the latest 15-slide
+faculty copy, styled to match the blue RVCE reference. It contains the
+single-slide literature table, methodology flowchart, implementation details
+and GPU results. The `RayPort_Faculty_Copy*.pptx` files retain earlier versions.
 
 [`RayPort_PAGP_Lab_Phase_2.pptx`](RayPort_PAGP_Lab_Phase_2.pptx) is the longer
 presentation, with ten paper-by-paper literature slides and MPI scaling results.
