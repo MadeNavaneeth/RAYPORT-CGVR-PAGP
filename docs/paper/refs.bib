@@ -1,0 +1,393 @@
+% RayPort bibliography.
+% Every entry below was retrieved live from the arXiv API on 2026-11-18.
+% Where a venue is recorded it came from the arXiv metadata, not from memory.
+% Anything with `note = {arXiv:...}` only has not been checked against the
+% publisher record -- VERIFY volume/page numbers before submission.
+
+% ---------------------------------------------------------------------------
+% Performance portability: metric, critique, practice
+% ---------------------------------------------------------------------------
+@inproceedings{pennycook2016metric,
+  author    = {Pennycook, S. J. and Sewall, J. D. and Lee, V. W.},
+  title     = {A Metric for Performance Portability},
+  booktitle = {Proc. 7th Int. Workshop on Performance Modeling, Benchmarking and
+               Simulation of High Performance Computer Systems (PMBS)},
+  year      = {2016},
+  doi       = {10.1109/PMBS.2016.011},
+  note      = {arXiv:1611.07409}
+}
+
+@misc{marowka2024portability,
+  author = {Marowka, Ami},
+  title  = {Portability Efficiency Approach for Calculating Performance Portability},
+  year   = {2024},
+  note   = {arXiv:2407.00232. Argues application efficiency is routinely misused
+            in performance-portability computation; proposes portability efficiency}
+}
+
+@inproceedings{rangel2023sycl,
+  author    = {Rangel, Esteban M. and Pennycook, S. John and Pope, Adrian and
+               Frontiere, Nicholas and Ma, Zhiqiang and Madananth, Varsha},
+  title     = {A Performance-Portable {SYCL} Implementation of {CRK-HACC} for Exascale},
+  booktitle = {2023 Int. Workshop on Performance, Portability and Productivity in HPC (P3HPC)},
+  year      = {2023},
+  note      = {arXiv:2310.16122}
+}
+
+@inproceedings{hollman2019mdspan,
+  author    = {Hollman, D. S. and Lelbach, Bryce Adelstein and Edwards, H. Carter and
+               Hoemmen, Mark and Sunderland, Daniel and Trott, Christian R.},
+  title     = {mdspan in {C++}: A Case Study in the Integration of Performance
+               Portable Features into International Language Standards},
+  booktitle = {2019 IEEE/ACM Int. Workshop on Performance, Portability and
+               Productivity in HPC (P3HPC)},
+  pages     = {60--70},
+  year      = {2019},
+  doi       = {10.1109/P3HPC49587.2019.00011},
+  note      = {arXiv:2010.06474}
+}
+
+% ---------------------------------------------------------------------------
+% Effort / productivity -- the closest prior art (cite FIRST in related work)
+% ---------------------------------------------------------------------------
+@misc{memeti2017benchmarking,
+  author = {Memeti, Suejb and Li, Lu and Pllana, Sabri and Kolodziej, Joanna and
+            Kessler, Christoph},
+  title  = {Benchmarking {OpenCL}, {OpenACC}, {OpenMP}, and {CUDA}: programming
+            productivity, performance, and energy consumption},
+  year   = {2017},
+  note   = {arXiv:1704.05316. Introduces CodeStat, which measures the percentage
+            of code lines required to parallelise a kernel}
+}
+
+@inproceedings{godoy2023evaluating,
+  author    = {Godoy, William F. and Valero-Lara, Pedro and Dettling, T. Elise and
+               Trefftz, Christian and Jorquera, Ian and Sheehy, Thomas and
+               Miller, Ross G. and Gonzalez-Tallada, Marc and Vetter, Jeffrey S. and
+               Churavy, Valentin},
+  title     = {Evaluating performance and portability of high-level programming
+               models: Julia, Python/Numba, and Kokkos on exascale nodes},
+  booktitle = {28th Int. Workshop on High-Performance, Power-Aware Computing
+               (HIPS), in conjunction with IPDPS},
+  year      = {2023},
+  doi       = {10.1109/IPDPSW59300.2023.00068},
+  note      = {arXiv:2303.06195}
+}
+
+@misc{oyarzun2021performance,
+  author = {Oyarzun, Guillermo and Mira, Daniel and Houzeaux, Guillaume},
+  title  = {Performance assessment of {CUDA} and {OpenACC} in large scale
+            combustion simulations},
+  year   = {2021},
+  note   = {arXiv:2107.11541. CUDA up to 2x faster than OpenACC where memory reuse
+            is high, comparable where reuse is minimal -- the hypothesis we test}
+}
+
+@misc{yin2025gpu,
+  author = {Yin, Jia and Ibrahim, Khaled Z. and Del Ben, Mauro and Deslippe, Jack and
+            Chan, Yang-hao and Yang, Chao},
+  title  = {{GPU} acceleration of non-equilibrium {Green's} function calculation
+            using {OpenACC} and {CUDA FORTRAN}},
+  year   = {2025},
+  note   = {arXiv:2505.19467. "OpenACC is easy to use; CUDA FORTRAN provides more
+            advanced features" -- the effort/control trade-off, stated by practitioners}
+}
+
+@article{morgan2025mcdc,
+  author  = {Morgan, Joanna Piper and Variansyah, Ilham and Cuneo, Braxton and
+             Palmer, Todd S. and Niemeyer, Kyle E.},
+  title   = {Performance Portable {Monte Carlo} Neutron Transport in {MCDC} via {Numba}},
+  journal = {Computing in Science and Engineering},
+  volume  = {27},
+  number  = {1},
+  pages   = {57--65},
+  year    = {2025},
+  doi     = {10.1109/MCSE.2025.3550863},
+  note    = {arXiv:2409.04668}
+}
+
+% ---------------------------------------------------------------------------
+% OpenACC vs CUDA: where the abstraction costs you
+% ---------------------------------------------------------------------------
+@article{calore2017performance,
+  author  = {Calore, E. and Gabbana, A. and Kraus, J. and Schifano, S. F. and
+             Tripiccione, R.},
+  title   = {Performance and Portability of Accelerated Lattice {Boltzmann}
+             Applications with {OpenACC}},
+  journal = {Concurrency and Computation: Practice and Experience},
+  year    = {2017},
+  doi     = {10.1002/cpe.3862},
+  note    = {arXiv:1703.00186}
+}
+
+@misc{lashgar2014ipmacc,
+  author = {Lashgar, Ahmad and Majidi, Alireza and Baniasadi, Amirali},
+  title  = {{IPMACC}: Open Source {OpenACC} to {CUDA/OpenCL} Translator},
+  year   = {2014},
+  note   = {arXiv:1412.1127. Used here to explain the mechanism behind the
+            OpenACC gap, not as a performance baseline}
+}
+
+@inproceedings{ruzicka2024study,
+  author    = {Ruzicka, Josef and Asch, Christian and Meneses, Esteban and
+               Rampp, Markus and Laure, Erwin},
+  title     = {A Study of Performance Portability in Plasma Physics Simulations},
+  booktitle = {Latin America High Performance Computing Conference (CARLA)},
+  year      = {2024},
+  note      = {arXiv:2411.05009}
+}
+
+@misc{mametjanov2013autotuning,
+  author = {Mametjanov, Azamat and Norris, Boyana},
+  title  = {Software Autotuning for Sustainable Performance Portability},
+  year   = {2013},
+  note   = {arXiv:1309.1894. Future-work hook: autotuning closes the residual gap
+            that our model predicts}
+}
+
+% ---------------------------------------------------------------------------
+% The kernel: DVR and empty-space skipping
+% ---------------------------------------------------------------------------
+@inproceedings{rauter2024accelerating,
+  author    = {Rauter, Michael and Zimmermann, Lukas and Zeilinger, Markus},
+  title     = {Accelerating Transfer Function Update for Distance Map based
+               Volume Rendering},
+  booktitle = {Proc. IEEE Visualization and Visual Analytics (VIS)},
+  pages     = {171--175},
+  year      = {2024},
+  doi       = {10.1109/VIS55277.2024.00042},
+  note      = {arXiv:2407.21552. Volumetric distance maps are the fastest known
+               empty-space skipping; code at
+               \url{https://github.com/CalamityMichL/DVR_ESS_PDM}}
+}
+
+@misc{zellmann2019comparing,
+  author = {Zellmann, Stefan},
+  title  = {Comparing Hierarchical Data Structures for Sparse Volume Rendering
+            with Empty Space Skipping},
+  year   = {2019},
+  note   = {arXiv:1912.09596}
+}
+
+@article{herzberger2023residency,
+  author  = {Herzberger, Lukas and Hadwiger, Markus and Kr{\"u}ger, Robert and
+             Sorger, Peter and Pfister, Hanspeter and Gr{\"o}ller, Eduard and
+             Beyer, Johanna},
+  title   = {Residency Octree: A Hybrid Approach for Scalable Web-Based
+             Multi-Volume Rendering},
+  journal = {IEEE Transactions on Visualization and Computer Graphics},
+  year    = {2023},
+  doi     = {10.1109/TVCG.2023.3327193},
+  note    = {arXiv:2309.04393. VIS 2023}
+}
+
+@inproceedings{morrical2019efficient,
+  author    = {Morrical, Nathan and Usher, Will and Wald, Ingo and Pascucci, Valerio},
+  title     = {Efficient Space Skipping and Adaptive Sampling of Unstructured
+               Volumes Using Hardware Accelerated Ray Tracing},
+  booktitle = {IEEE Visualization (VIS), Short Papers},
+  year      = {2019},
+  note      = {arXiv:1908.01906}
+}
+
+@misc{zellmann2025gpu,
+  author = {Zellmann, Stefan and Jaros, Milan and Amstutz, Jefferson and Wald, Ingo},
+  title  = {{GPU} Volume Rendering with Hierarchical Compression Using {VDB}},
+  year   = {2025},
+  note   = {arXiv:2504.04564}
+}
+
+% ---------------------------------------------------------------------------
+% Scale-out and the memory model
+% ---------------------------------------------------------------------------
+@article{hassan2012distributed,
+  author  = {Hassan, A. H. and Fluke, C. J. and Barnes, D. G.},
+  title   = {A Distributed {GPU}-based Framework for real-time {3D} Volume
+             Rendering of Large Astronomical Data Cubes},
+  journal = {Publications of the Astronomical Society of Australia},
+  year    = {2012},
+  doi     = {10.1071/AS12025},
+  note    = {arXiv:1205.0282. Precedent for the MPI rung}
+}
+
+@misc{checconi2022ridgeline,
+  author = {Checconi, Fabio and Tithi, Jesmin Jahan and Petrini, Fabrizio},
+  title  = {Ridgeline: A {2D} Roofline Model for Distributed Systems},
+  year   = {2022},
+  note   = {arXiv:2209.01368. Needed because a plain roofline cannot explain the
+            MPI rung}
+}
+
+% ---------------------------------------------------------------------------
+% Reserve list -- cite only if actually discussed
+% ---------------------------------------------------------------------------
+@misc{ghane2018power,
+  author = {Ghane, Millad and Larkin, Jeff and Shi, Larry and
+            Chandrasekaran, Sunita and Cheung, Margaret S.},
+  title  = {Power and Energy-efficiency Roofline Model for {GPUs}},
+  year   = {2018},
+  note   = {arXiv:1809.09206. For the J/frame axis}
+}
+
+@misc{morgan2025enabling,
+  author = {Morgan, Joanna Piper and Cuneo, Braxton and Variansyah, Ilham and
+            Niemeyer, Kyle E.},
+  title  = {Enabling {GPU} Portability into the {Numba-JITed} {Monte Carlo}
+            Particle Transport Code {MC/DC}},
+  year   = {2025},
+  note   = {arXiv:2501.05440. M\&C 2025. Numba on NVIDIA and AMD}
+}
+
+@inproceedings{jeon2026supergaussian,
+  author    = {Jeon, Suemin and Tang, Kaiyuan and Wang, Chaoli and Jeong, Won-Ki},
+  title     = {Super-Gaussian: Interactive Scene Editing for {3D} Gaussian
+               Splatting and {NLI}-Based Volume Visualization in Virtual Reality},
+  booktitle = {IEEE Visualization and Visual Analytics (VIS)},
+  year      = {2026},
+  note      = {arXiv:2608.04475. Cited to show where VR VolVis moved, and to
+               position classical DVR as the portable choice}
+}
+
+@misc{sahistan2026query,
+  author = {Sahistan, Alper and Miao, Haichao and Li, Zhimin and Bremer, Peer-Timo and
+            Levine, Joshua A. and Pascucci, Valerio},
+  title  = {A Query-Efficient Stochastic Volume Rendering Framework for
+            Time-Varying Implicit Neural Volumes},
+  year   = {2026},
+  note   = {arXiv:2607.28047. Future work: INR volumes break the 3D-texture
+            assumption this study rests on}
+}
+
+% ---------------------------------------------------------------------------
+% 2026 wave -- added by Literature_Survey_RayPort_2026_Addendum.md
+% ---------------------------------------------------------------------------
+@misc{marowka2026productivity,
+  author = {Marowka, Ami},
+  title  = {Productivity in {HPC}: A Critical Review from {SLOC} and Performance
+            Portability to {AI}-Assisted Programming},
+  year   = {2026},
+  note   = {arXiv:2610.07495. States that no convincing formal relationship between
+            productivity and performance portability exists -- the named gap RayPort closes}
+}
+
+@misc{davis2025taking,
+  author = {Davis, Joshua H. and Sivaraman, Pranav and Kitson, Joy and
+            Parasyris, Konstantinos and Menon, Harshitha and Minn, Isaac and
+            Georgakoudis, Giorgis and Bhatele, Abhinav},
+  title  = {Taking {GPU} Programming Models to Task for Performance Portability},
+  year   = {2025},
+  note   = {arXiv:2402.08950 (v4). ICS 2025. Seven models compared on
+            performance only -- the baseline our effort axis re-ranks}
+}
+
+@misc{hepkema2026memorywall,
+  author = {Hepkema, Sven and Wu, Bowen and Kozyrakis, Christos and
+            Chronis, Yannis and Alonso, Gustavo},
+  title  = {Over the Memory Wall, Into the Instruction Wall: The New Bottleneck
+            in {GPU} Data Processing},
+  year   = {2026},
+  note   = {arXiv:2608.13696. 13.4x bandwidth -> 5.2x speedup; 75\%-of-peak
+            classification; empirical anchor for our \%peak axis}
+}
+
+@misc{pei2026splats,
+  author = {Pei, Minnan and Dong, Qiwei and Zhou, Yihan and Li, Gang and
+            Zhu, Yuchen and Zhao, Wenju and Long, Zhongtian and Wang, Siting and
+            Wang, Peisong and Cheng, Jian},
+  title  = {From Splats to Silicon: Rethinking Computational Efficiency of {3DGS}},
+  year   = {2026},
+  note   = {arXiv:2609.06157. 42\% fewer associations -> 4\% forward time;
+            cross-domain corroboration of our realisation law}
+}
+
+@misc{romeo2026directive,
+  author = {Romeo, Alessandro and Shukla, Nitin and Truzzi, Stefano and
+            Suriano, Alessio and Mignone, Andrea},
+  title  = {On the Limits of Performance Portability in Directive-Based {GPU}
+            Programming},
+  year   = {2026},
+  note   = {arXiv:2606.12753. CF 2026 Companion. 47x kernel slowdown from
+            register spilling; explicitly calls for refactoring-complexity metrics}
+}
+
+@misc{jeon2026esvr,
+  author = {Jeon, Suemin and Kim, Youjin and Park, Jungwoo and Lee, Kyungryun and
+            Jeong, Won-Ki},
+  title  = {{ESVR}: {3D} Ellipsoid-based Sparse Volume Rendering via
+            Structure-aware Primitive Learning},
+  year   = {2026},
+  note   = {arXiv:2608.05564. IEEE VIS 2026. Primitive pivot: 43-223 FPS,
+            up to 4 orders of magnitude compression}
+}
+
+@misc{horold2026icon,
+  author = {H{\"o}rold, Faveo and others},
+  title  = {Performance Portability Explained: Insights from accelerating {ICON}
+            microphysics},
+  year   = {2026},
+  note   = {arXiv:2611.14204. Seven frameworks; introduces ``framework
+            expressivity''; precursor to our concept count}
+}
+
+@misc{joseph2024wasp,
+  author = {Joseph, Diya and Arag{\'o}n, Juan L. and Parcerisa, Joan-Manuel and
+            Gonz{\'a}lez, Antonio},
+  title  = {{WaSP}: Warp Scheduling to Mimic Prefetching in Graphics Workloads},
+  year   = {2024},
+  note   = {arXiv:2404.06156. Texture-bound MLP / latency-hiding; supports
+            our memory-level-parallelism story}
+}
+
+@misc{tian2026tokens,
+  author = {Tian, Ruiwen},
+  title  = {When Do Fewer Visual Tokens Accelerate Multimodal Inference? A
+            Break-Even Study Across Decision Locations and Hardware},
+  year   = {2026},
+  note   = {arXiv:2608.03649. Break-even framework; methodology parallel to
+            our realisation law}
+}
+
+@misc{ringlein2025autotuning,
+  author = {Ringlein, Burkhard and Parnell, Thomas and Stoica, Radu},
+  title  = {{GPU} Performance Portability needs Autotuning},
+  year   = {2025},
+  note   = {arXiv:2505.03780. Autotuning as the route to portable SOTA;
+            future-work hook}
+}
+
+@misc{sharma2025openvdb,
+  author = {Sharma, Isha and Schmalstieg, Dieter},
+  title  = {{3D} Gaussian Modeling and Ray Marching of {OpenVDB} datasets for
+            Scientific Visualization},
+  year   = {2025},
+  note   = {arXiv:2509.11377. OpenVDB leaves to Gaussian primitives; up to
+            three orders of magnitude fewer primitives}
+}
+
+@misc{tang2026lossless,
+  author = {Tang, Kaiyuan and Burke, Daniel and Wang, Chaoli},
+  title  = {Lossless-{INR}: Lossless Volumetric Implicit Neural Representations},
+  year   = {2026},
+  note   = {arXiv:2607.18150. IEEE VIS 2026 short. Bit-exact neural
+            reconstruction via bit-plane decomposition}
+}
+
+@misc{wen2026drainsinkhorn,
+  author = {Wen, Xinyang},
+  title  = {{DrainSinkhorn}: Instance-Resident Batched Entropic Optimal Transport
+            on {GPUs}},
+  year   = {2026},
+  note   = {arXiv:2607.24741. Proposition 1: analytical bound on when work
+            removal saves time, as a function of waves/slots}
+}
+
+@misc{liberati2026openacc,
+  author = {Liberati, Tiziana and Shukla, Nitin and Barbieri, Matteo and
+            Bettonte, Gabriella and Boella, Elisabetta and Rizzo, Simone and
+            Gregori, Daniele and Pedicini, Marco},
+  title  = {{GPU} Acceleration of Learning With Errors {KEMs} Using {OpenACC}
+            for Post-Quantum Cryptography},
+  year   = {2026},
+  note   = {arXiv:2606.01211. OpenACC on Volta/Ampere/Hopper/GH200; approaches
+            or exceeds CUDA on modern NVIDIA stacks}
+}

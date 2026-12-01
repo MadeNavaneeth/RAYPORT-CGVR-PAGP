@@ -1,0 +1,170 @@
+
+
+
+Computer Science & Engineering
+
+
+
+3
+
+
+Semester: VII
+
+PARALLEL ARCHITECTURE AND GPU PROGRAMMING
+
+
+(Theory and Practice)
+
+Course Code
+
+:
+
+CS372IA
+
+
+CIE
+
+:
+
+100+50 Marks
+
+Credits: L:T:P
+
+:
+
+3:0:1
+
+
+SEE
+
+:
+
+100+50 Marks
+
+Total Hours
+
+:
+
+45
+L+30P
+
+
+SEE Duration
+
+:
+
+03 + 03 Hours
+
+
+Unit
+-
+I
+
+
+9
+
+Hrs
+
+Fundamentals of computer design:
+Introduction; Defining computer
+architecture; Dependability,
+Measuring, reporting and summarizing Performance attributes; Quantitative Principles of computer
+design
+
+Pipelining:
+Introduction, pipeline hazards
+
+Instruction level parallelism (ILP):
+ILP basic concepts and challenges, basic co
+mpiler techniques for
+exposing ILP, reducing branch costs with prediction, overcoming data hazards with dynamic
+scheduling, hardware based speculation.
+
+Unit
+–
+
+II
+
+9
+
+Hrs
+
+Multiprocessors and Thread level parallelism:
+
+Introduction, Symmetric shared memory ar
+chitectures; Performance of symmetric shared memory
+multiprocessors, Distributed shared memory and directory
+-
+based coherence, Basics of synchronization,
+Models of memory consistency.
+
+Unit
+–
+III
+
+9 Hrs
+
+Data
+-
+Level Parallelism in Vector, SIMD, and GPU Architectures:
+Introduction, Vector
+Architecture, SIMD Instruction Set Extensions for Multimedia, Graphics Processing Units, Detecting
+and Enhancing Loop
+-
+Level Parallelism.
+
+GPU programming with CUDA :
+
+Introd
+uction
+, CUDA’s programming model: threads, blocks, and grids, CUDA’s execution model:
+streaming multiprocessors and warps ,
+
+CUDA compilation process, Putting together a CUDA project.
+Memory hierarchy:, Local memory/registers, Shared memory , Constant memory, Texture and surface
+memory
+
+Unit
+–
+IV
+
+9
+
+Hrs
+
+Introduction to Parallel Programming
+
+Principles of Parallel Algorithm
+design: Preliminaries, Decomposition Techniques, Characteristics of
+Tasks and Interactions, Mapping Techniques for Load Balancing, Methods for containing Interaction
+Overheads, Parallel Algorithms Models.
+
+Programming Using the Using Message Passing Paradig
+m:
+
+Principles of Message Passing Programming, Building Blocks, MPI, Topologies and Embedding ,
+Overlapping Communication with Computation, Collective Communication and computation
+operations, Groups and Communicators.
+
+Unit
+–
+V
+
+9
+
+Hrs
+
+Parallel Programming i
+n OpenACC
+
+OpenACC Syntax, Compute Constructs, Data environment, Loop level parallelism
+-
+
+Kernels Versus
+Parallel Loops, Three Levels of Parallelism, Other Loop Constructs, Programming Tools for OpenACC
+–
+
+Common Characteristics of Architectures, Compiling
+OpenACC Code
+
+Applied GPU Programming: Application Case Study using pyTorch, TensorFlow, Python Numba

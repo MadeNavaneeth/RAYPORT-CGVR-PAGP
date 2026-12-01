@@ -1,0 +1,5 @@
+backend,tag,volume,n,width,height,samples,ess,block,ms,psnr_vs_dense,maxdiff_vs_dense,psnr_vs_cuda,maxdiff_vs_cuda,sum,wall_s,status,image
+cpu,s128_f015_512x512_s256_dense,,,,,,,,,,,,,,,failed,
+cpu,s128_f015_512x512_s256_octree,,,,,,,,,,,,,,,failed,
+cuda,s128_f015_512x512_s256_dense_b16x16,,,,,,,,,,,,,,,failed,
+cuda,s128_f015_512x512_s256_octree_b16x16,,,,,,,,,,,,,,,failed,

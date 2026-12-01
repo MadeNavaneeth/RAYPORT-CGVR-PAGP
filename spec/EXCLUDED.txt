@@ -1,0 +1,16 @@
+# Runs excluded from analysis, with the reason. One run id per line.
+#
+# This file exists because heuristics are not good enough. The first E10 run was made
+# BEFORE bench.py sampled temperature, so its CSV has no `throttled` column and its
+# manifest has no `health_at_start` -- nothing in the data marks it as bad. But it was
+# measured at 85-86 C with SW Thermal Slowdown active (F15), and pooling it silently
+# drags the model fit from R2 0.90 to 0.22.
+#
+# An explicit, dated, reasoned list is auditable; a heuristic is not. Anyone can check
+# whether an entry belongs here, and the reason is on the record.
+#
+# Format:  <run_id>   # <why>
+#
+20261118T174404Z   # E10_robustness, thermally throttled: 85-86 C, SW Thermal Slowdown active. Predates the temperature guard, so it is not self-flagging. See FINDINGS F15. Superseded by 20261118T184604Z.
+20261118T184352Z   # E10_robustness, partially throttled: 9 of 32 rows at/above 80 C. Self-flagged in its own CSV. Superseded by 20261118T184604Z.
+20261118T215822Z   # E10_robustness REPLICATE attempt, 29 of 32 rows at/above 80 C. Started at 70 C (warmer baseline than the 57 C first run) and could not stay under the limit even with --cooldown 5. Self-flagged. See FINDINGS F19: replication for the interaction test is blocked on this chassis.

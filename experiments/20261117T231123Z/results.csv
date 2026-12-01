@@ -1,0 +1,5 @@
+backend,tag,volume,n,width,height,samples,ess,block,ms,psnr_vs_dense,maxdiff_vs_dense,psnr_vs_cuda,maxdiff_vs_cuda,sum,wall_s,status,image
+cpu,s128_f015_512x512_s256_dense,data/vol/s128_f015.vol,128,512,512,256,dense,,170.359,,,,,13723587,1.094,ok,experiments\20261117T231123Z\cpu_s128_f015_512x512_s256_dense.ppm
+cpu,s128_f015_512x512_s256_octree,data/vol/s128_f015.vol,128,512,512,256,octree,,163.451,,,,,13723587,0.491,unimplemented,experiments\20261117T231123Z\cpu_s128_f015_512x512_s256_octree.ppm
+cuda,s128_f015_512x512_s256_dense_b16x16,data/vol/s128_f015.vol,128,512,512,256,dense,16x16,0.41,,,,,13723572,0.175,ok,experiments\20261117T231123Z\cuda_s128_f015_512x512_s256_dense_b16x16.ppm
+cuda,s128_f015_512x512_s256_octree_b16x16,data/vol/s128_f015.vol,128,512,512,256,octree,16x16,0.361,,,,,13723572,0.134,unimplemented,experiments\20261117T231123Z\cuda_s128_f015_512x512_s256_octree_b16x16.ppm

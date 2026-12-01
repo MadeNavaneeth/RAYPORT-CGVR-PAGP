@@ -1,0 +1,21 @@
+{
+  "run_id": "20261119T101123Z",
+  "experiment": "E13_replicate",
+  "reps": 20,
+  "git": "no-git",
+  "host": "Navaneeth",
+  "python": "3.12.14",
+  "started_utc": "2026-11-19T10:11:24.265945+00:00",
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "vram_mib": "8192",
+  "driver": "617.42",
+  "clock_sm": "210",
+  "clock_max_sm": "1785",
+  "temp_c": "68",
+  "health_at_start": {
+    "temp_c": 68,
+    "pstate": "P8",
+    "clock": 210,
+    "clock_max": 1785
+  }
+}

@@ -1,0 +1,19 @@
+# RayPort — Python dependencies for the analysis tooling.
+#
+# Deliberately minimal: the measurement code is C++/CUDA and the harness uses only the
+# standard library. These four are all that the analysis scripts import.
+#
+# Pinned to the versions this project was developed and verified against. Loose pins
+# here would be a reproducibility hazard: `analysis/figures.py` emits PNGs whose layout
+# depends on Pillow's text metrics, and the paper's tables depend on numpy's float
+# formatting.
+numpy==2.3.5
+pandas==3.0.1
+Pillow==12.3.0
+
+# Optional, and NOT installed in the development environment (no package mirror was
+# reachable). Install it if you want vector figures for the final submission:
+#   pip install matplotlib
+# analysis/figures.py does not import it; it renders with Pillow so that the figures
+# regenerate on a machine with no plotting stack.
+# matplotlib>=3.8

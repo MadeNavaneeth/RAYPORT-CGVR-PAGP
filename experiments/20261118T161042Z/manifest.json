@@ -1,0 +1,15 @@
+{
+  "run_id": "20261118T161042Z",
+  "experiment": "E7_worldbrick",
+  "reps": 30,
+  "git": "no-git",
+  "host": "Navaneeth",
+  "python": "3.12.14",
+  "started_utc": "2026-11-18T16:10:42.879813+00:00",
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "vram_mib": "8192",
+  "driver": "617.42",
+  "clock_sm": "210",
+  "clock_max_sm": "1785",
+  "temp_c": "55"
+}

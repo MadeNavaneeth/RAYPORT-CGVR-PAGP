@@ -1,0 +1,653 @@
+{
+  "_comment": "Every configuration the paper reports, in one file. JSON rather than YAML so bench.py needs no third-party dependency. Anything not listed here does not appear in the paper.",
+  "version": 1,
+  "tolerance": 1,
+  "reps": 30,
+  "warmup": 10,
+  "reference_ess": "dense",
+  "volumes": [
+    {
+      "path": "data/vol/s128_f005.vol",
+      "n": 128,
+      "kind": "spheres",
+      "fill": 0.05,
+      "seed": 1
+    },
+    {
+      "path": "data/vol/s128_f015.vol",
+      "n": 128,
+      "kind": "spheres",
+      "fill": 0.15,
+      "seed": 1
+    },
+    {
+      "path": "data/vol/s128_f030.vol",
+      "n": 128,
+      "kind": "spheres",
+      "fill": 0.3,
+      "seed": 1
+    },
+    {
+      "path": "data/vol/s128_f060.vol",
+      "n": 128,
+      "kind": "lattice",
+      "fill": 0.6,
+      "seed": 2
+    },
+    {
+      "path": "data/vol/s256_f015.vol",
+      "n": 256,
+      "kind": "spheres",
+      "fill": 0.15,
+      "seed": 1
+    },
+    {
+      "path": "data/vol/s512_f015.vol",
+      "n": 512,
+      "kind": "spheres",
+      "fill": 0.15,
+      "seed": 1
+    }
+  ],
+  "images": [
+    {
+      "width": 512,
+      "height": 512
+    },
+    {
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "samples": [
+    256,
+    512,
+    1024
+  ],
+  "ess": [
+    {
+      "name": "dense",
+      "cell": null
+    },
+    {
+      "name": "octree",
+      "cell": 8
+    },
+    {
+      "name": "octree",
+      "cell": 16
+    },
+    {
+      "name": "dm",
+      "cell": 8
+    }
+  ],
+  "cuda_blocks": [
+    [
+      16,
+      16
+    ],
+    [
+      32,
+      8
+    ],
+    [
+      32,
+      32
+    ]
+  ],
+  "mpi_ranks": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "backends": [
+    "cpu",
+    "cuda"
+  ],
+  "_lab_only": "The full cross-product is ~2000 runs and is NOT what you execute daily. Experiment 1 below is the smoke set for CI; Experiment 2 is the paper's core table.",
+  "experiments": [
+    {
+      "id": "E1_smoke",
+      "purpose": "CI / equivalence gate. Fast.",
+      "volumes": [
+        "data/vol/s128_f015.vol"
+      ],
+      "images": [
+        [
+          512,
+          512
+        ]
+      ],
+      "samples": [
+        256
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "reps": 3
+    },
+    {
+      "id": "E2_ess_axis",
+      "purpose": "Does ESS speedup survive porting? (contribution #4)",
+      "volumes": [
+        "data/vol/s128_f005.vol",
+        "data/vol/s128_f015.vol",
+        "data/vol/s128_f030.vol",
+        "data/vol/s128_f060.vol"
+      ],
+      "images": [
+        [
+          512,
+          512
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick",
+        "octree",
+        "dm"
+      ],
+      "brick_dilate": 1,
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "reps": 30
+    },
+    {
+      "id": "E3_scale_axis",
+      "purpose": "Volume size effect; also the memory-capacity story on 8 GB",
+      "volumes": [
+        "data/vol/s128_f015.vol",
+        "data/vol/s256_f015.vol",
+        "data/vol/s512_f015.vol"
+      ],
+      "images": [
+        [
+          512,
+          512
+        ],
+        [
+          1024,
+          1024
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "reps": 30
+    },
+    {
+      "id": "E4_occupancy_axis",
+      "purpose": "Block-size sensitivity \u00e2\u20ac\u201d needed for the memory-hierarchy discussion",
+      "volumes": [
+        "data/vol/s256_f015.vol"
+      ],
+      "images": [
+        [
+          1024,
+          1024
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ],
+        [
+          32,
+          8
+        ],
+        [
+          32,
+          32
+        ]
+      ],
+      "reps": 30
+    },
+    {
+      "id": "E5_lossy",
+      "purpose": "Reproduce F4: naive skipping (no dilation) is lossy. Records the FAIL side of the exactness result.",
+      "volumes": [
+        "data/vol/s128_f005.vol",
+        "data/vol/s128_f015.vol",
+        "data/vol/s128_f060.vol"
+      ],
+      "images": [
+        [
+          512,
+          512
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 0,
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "reps": 30
+    },
+    {
+      "id": "E6_exact",
+      "purpose": "Reproduce F4: dilated + phase-aligned skipping is exactly image-identical to dense. Records the PASS side.",
+      "volumes": [
+        "data/vol/s128_f005.vol",
+        "data/vol/s128_f015.vol",
+        "data/vol/s128_f060.vol"
+      ],
+      "images": [
+        [
+          512,
+          512
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "reps": 30
+    },
+    {
+      "id": "E7_worldbrick",
+      "purpose": "Controlled scale test (F10): brick WORLD size held at 0.0625 while resolution changes, so the only varying quantity is volume size / cache fit. Reproduces the flat result that retracted F7.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        },
+        {
+          "path": "data/vol/s256_f015.vol",
+          "brick": 16
+        },
+        {
+          "path": "data/vol/s512_f015.vol",
+          "brick": 32
+        }
+      ],
+      "images": [
+        [
+          512,
+          512
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "reps": 30
+    },
+    {
+      "id": "E8_mlp",
+      "purpose": "Falsification test for F10's memory-level-parallelism diagnosis. Image size is the only knob that changes how many rays are resident, so sweeping it at fixed everything else tests whether the ~40%of-peak ceiling is a concurrency limit: if %peak rises with thread count and saturates, MLP is the constraint.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        }
+      ],
+      "images": [
+        [
+          128,
+          128
+        ],
+        [
+          256,
+          256
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          1024,
+          1024
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense"
+      ],
+      "backends": [
+        "cuda"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "warmup": 10,
+      "reps": 30
+    },
+    {
+      "id": "E9_realised_vs_op",
+      "purpose": "F12: identical work removal at four operating points. Realisation rises 47%->80% as the dense baseline climbs 16%->85% of peak, so the ESS speed-up (1.74x->3.50x) is a function of the operating point. This is the experiment that retracted the 'constant 50%' claim.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        }
+      ],
+      "images": [
+        [
+          256,
+          256
+        ],
+        [
+          512,
+          512
+        ],
+        [
+          1024,
+          1024
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "backends": [
+        "cuda"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "warmup": 10,
+      "reps": 30
+    },
+    {
+      "id": "E10_robustness",
+      "purpose": "Robustness of the F12/F13 relation. Sweeps brick size x step size x operating point. If realisation collapses onto a single function of %peak across all 16 combinations, the claim is a property of the kernel; if it splits by brick size, the traversal cost is a second axis and must be reported.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 4
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 16
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 32
+        }
+      ],
+      "images": [
+        [
+          512,
+          512
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "samples": [
+        256,
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "backends": [
+        "cuda"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "warmup": 10,
+      "reps": 30
+    },
+    {
+      "id": "E11_simd",
+      "purpose": "Third independent implementation: AVX2, 8 rays wide. Checks bit-exactness against the scalar reference and measures whether vectorising the arithmetic helps a gather/latency-bound inner loop.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        }
+      ],
+      "images": [
+        [
+          512,
+          512
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "backends": [
+        "cpu",
+        "simd"
+      ],
+      "warmup": 2,
+      "reps": 3
+    },
+    {
+      "id": "E13_replicate",
+      "purpose": "Second replicate of the E10 factorial cells, for the interaction test (F19). Deliberately HALF of E10 - one step size instead of two - so it fits inside the thermal budget: a 32-configuration sweep cannot be completed twice on this chassis. Cell structure (image x brick) is identical, so every cell gains one independent observation.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 4
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 16
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 32
+        }
+      ],
+      "images": [
+        [
+          512,
+          512
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "backends": [
+        "cuda"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "warmup": 10,
+      "reps": 20
+    },
+    {
+      "id": "E14_rep_fill",
+      "purpose": "Targeted third pass: only the cells whose E13 replicate was thermally throttled (512/b32, 2048/b8, 2048/b32). Small enough to complete under a generous cooldown, so every factorial cell ends with two clean replicates.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 8
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 32
+        }
+      ],
+      "images": [
+        [
+          512,
+          512
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "backends": [
+        "cuda"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "warmup": 10,
+      "reps": 20
+    },
+    {
+      "id": "E15_rep_fill",
+      "purpose": "Fill-in replicate for bricks 4 and 16, whose only clean replicate was E10 after E13 was excluded wholesale for thermal reasons. Completes n=2 for every factorial cell.",
+      "volumes": [
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 4
+        },
+        {
+          "path": "data/vol/s128_f015.vol",
+          "brick": 16
+        }
+      ],
+      "images": [
+        [
+          512,
+          512
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "samples": [
+        512
+      ],
+      "ess": [
+        "dense",
+        "brick"
+      ],
+      "brick_dilate": 1,
+      "backends": [
+        "cuda"
+      ],
+      "cuda_blocks": [
+        [
+          16,
+          16
+        ]
+      ],
+      "warmup": 10,
+      "reps": 20
+    }
+  ]
+}

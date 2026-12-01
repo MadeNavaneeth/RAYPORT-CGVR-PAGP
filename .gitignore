@@ -1,0 +1,74 @@
+# RayPort — ignore rules
+#
+# Two reasons this file matters more than usual here:
+#   1. data/vol/*.vol are 2 MB, 16 MB and 128 MB per volume. Committing them once is
+#      recoverable; committing them repeatedly across branches is not.
+#   2. experiments/ accumulates a directory per matrix run, each with dozens of PPM
+#      renders. After a week of work that is gigabytes of regenerable bytes.
+# Both are fully reproducible from scripts, so neither belongs in git.
+
+# ---- build output -------------------------------------------------------------
+build/
+build-*/
+*.obj
+*.o
+*.exe
+*.lib
+*.exp
+*.pdb
+*.ilk
+
+# ---- generated data -----------------------------------------------------------
+# Regenerate with: python data/procgen/gen_volume.py ...
+data/vol/*.vol
+data/vol/*.png
+
+# ---- harness output -----------------------------------------------------------
+out/
+# Keep compact recorded result tables and manifests, but not generated frames.
+/experiments/*
+!/experiments/*/
+/experiments/*/*
+!/experiments/*/*.csv
+!/experiments/*/*.json
+!/experiments/*/*.txt
+/experiments/dbg/
+*.ppm
+*.tmp
+*.tmpdir/
+*.ncu-rep
+*.zip
+
+# ---- latex build artifacts ----------------------------------------------------
+docs/paper/build/
+docs/paper/*.pdf
+docs/papers/*.pdf
+docs/papers/download_manifest.json
+/RayPort_EL_Presentation.pptx
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+# ...but the generated figures ARE tracked: they are small and the paper needs them.
+!docs/figures/*.png
+
+# ---- python -------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# ---- editors / OS -------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store

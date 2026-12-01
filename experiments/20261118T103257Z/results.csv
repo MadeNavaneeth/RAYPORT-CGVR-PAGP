@@ -1,0 +1,5 @@
+backend,tag,volume,n,width,height,samples,ess,brick,dilate,block,ms,ms_median,ms_iqr,ms_min,ms_max,n_reps,psnr_vs_dense,maxdiff_vs_dense,psnr_vs_cuda,maxdiff_vs_cuda,sum,wall_s,status,image
+cpu,s128_f015_512x512_s256_dense,data/vol/s128_f015.vol,128,512,512,256,dense,8,0,,231.42095,231.42095,11.5188,218.4105,242.206,6,,,87.40258588985299,1,13723587,3.67,ok,experiments\20261118T103257Z\cpu_s128_f015_512x512_s256_dense.ppm
+cpu,s128_f015_512x512_s256_brick,data/vol/s128_f015.vol,128,512,512,256,brick,8,1,,59.793099999999995,59.793099999999995,1.7498,58.0256,65.1115,6,inf,0,,,13723587,0.998,ok,experiments\20261118T103257Z\cpu_s128_f015_512x512_s256_brick.ppm
+cuda,s128_f015_512x512_s256_dense_b16x16,data/vol/s128_f015.vol,128,512,512,256,dense,8,0,16x16,0.53505,0.53505,0.0241,0.4803,0.598,6,,,,,13723572,0.258,ok,experiments\20261118T103257Z\cuda_s128_f015_512x512_s256_dense_b16x16.ppm
+cuda,s128_f015_512x512_s256_brick_b16x16,data/vol/s128_f015.vol,128,512,512,256,brick,8,1,16x16,0.3159,0.3159,0.0174,0.2867,0.3441,6,inf,0,,,13723572,0.184,ok,experiments\20261118T103257Z\cuda_s128_f015_512x512_s256_brick_b16x16.ppm

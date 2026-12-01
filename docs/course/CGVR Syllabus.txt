@@ -1,0 +1,208 @@
+
+
+
+Computer Science & Engineering
+
+
+
+6
+
+
+Semester: VII
+
+COMPUTER GRAPHICS AND VIRTUAL REALITY
+
+
+(Theory and Practice)
+
+Course Code
+
+:
+
+CS373IA
+
+
+CIE
+
+:
+
+100+50 Marks
+
+Credits: L:T:P
+
+:
+
+3:0:1
+
+
+SEE
+
+:
+
+100+50 Marks
+
+Total Hours
+
+:
+
+45L+30P
+
+
+SEE Duration
+
+:
+
+03 + 03 Hours
+
+
+Unit
+-
+I
+
+9 Hrs
+
+Introduction to Computer Graphics and Virtual Reality:
+
+Application areas of Computer Graphics, Introduction to
+
+Graphics Programming with OpenGL, The
+openGL
+
+API: Graphics Functions, The Graphics Pipeline and state Machines, The openGL Interface,
+Primitives and Attributes, Polygon Basics: polygon types in openGL, Attributes, Color, RGB Color,
+Indexed Color, Control Functions, The Three
+-
+
+Dimensional Sierpinski
+
+Gasket. Display Lists
+Definition and execution of display Lists, Programming.
+
+Introduction to Virtual Reality:
+
+The three I’s of virtual reality, commercial VR technology and the
+five classic components of a VR system.
+
+Unit
+–
+
+II
+
+9 Hrs
+
+Input and Output
+Devices:
+
+Input and Interaction:
+
+Input Devices. Physical Input Devices, Logical Devices. Measure and trigger.
+Input Modes. Event
+-
+Driven Input: Using the pointing device, Window events, and Keyboard events.
+Menus.
+
+
+VR related Input Devices:
+
+Trackers, Navigat
+ion, and Gesture Interfaces;
+VR related Output Devices:
+
+sound displays & haptic feedback
+
+Unit
+–
+III
+
+9 Hrs
+
+Raster graphics algorithms and Geometric Transformations:
+
+Points and lines, line drawing algorithms, mid
+-
+point circle algorithm;
+Filled area
+primitives
+: Scan
+line polygon fill algorithm, boundary
+-
+fill and flood
+-
+fill algorithms.
+
+2
+-
+D viewing:
+
+The viewing pipeline, viewing coordinate reference frame, window to view
+-
+port
+coordinate transformation, viewing functions, Cohen
+-
+Sutherland and Liang Bars
+ky line clipping
+algorithms, Sutherland
+–
+Hodgeman polygon clipping algorithm.
+
+Geometric Transformations:
+2
+-
+D geometrical transformations: Translation, Scaling, Rotation,
+reflection and shear transformations, matrix representations and homogeneous coordinat
+es,
+composite transforms, transformations between coordinate systems.
+
+Unit
+–
+IV
+
+9 Hrs
+
+Geometric Transformations (contd..)
+
+3
+-
+D Geometrical Transformations: Translation, Scaling, Rotation.
+
+Viewing and Visible Surface Detection:
+Viewing pipeline: viewing coordinates, Aspect Ratio and
+view ports, view volume, 3
+-
+D clipping.
+Projections:
+
+Classification of planar geometric projections,
+Projections in openGL;
+Visible surface detection:
+
+Classification, back
+-
+face detection, depth
+-
+buffer,
+
+scan
+-
+line, depth sorting, BSP
+-
+tree methods, area sub
+-
+division and octree methods.
+
+Unit
+–
+V
+
+9 Hrs
+
+Modelling in Virtual Reality:
+
+Geometric modelling: Virtual Object Shape, Object Visual Appearance, Kinematics Modelling:
+Homogeneous Transformation Matrices, Object Position, Transformation Invariants, Object
+Hierarchies, Viewing the Three
+-
+Dimensional World, Physical Modelling: Collisi
+on Detection,
+Surface Deformation, Force Computation, Force Smoothing and Mapping, Haptic Texturing,
+Behaviour modelling

@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this project, please cite the software."
+title: "RayPort: Parallel volume rendering and empty-space skipping"
+type: software
+repository-code: "https://github.com/MadeNavaneeth/RAYPORT-CGVR-PAGP"
+authors:
+  - family-names: "T"
+    given-names: "Yuva"
+    affiliation: "RV College of Engineering"
+  - family-names: "H S"
+    given-names: "Sanvi"
+    affiliation: "RV College of Engineering"
+  - family-names: "Navaneeth"
+    given-names: "Yadamreddy"
+    affiliation: "RV College of Engineering"

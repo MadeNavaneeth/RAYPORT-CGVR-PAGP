@@ -1,0 +1,13 @@
+backend,tag,volume,n,width,height,samples,ess,brick,dilate,block,ms,psnr_vs_dense,maxdiff_vs_dense,psnr_vs_cuda,maxdiff_vs_cuda,sum,wall_s,status,image
+cpu,s128_f005_512x512_s512_dense,data/vol/s128_f005.vol,128,512,512,512,dense,8,0,,582.232,,,87.26470304499665,1,7707480,3.099,ok,experiments\20261118T102328Z\cpu_s128_f005_512x512_s512_dense.ppm
+cpu,s128_f005_512x512_s512_brick,data/vol/s128_f005.vol,128,512,512,512,brick,8,1,,95.18,inf,0,,,7707480,0.439,ok,experiments\20261118T102328Z\cpu_s128_f005_512x512_s512_brick.ppm
+cuda,s128_f005_512x512_s512_dense_b16x16,data/vol/s128_f005.vol,128,512,512,512,dense,8,0,16x16,0.954,,,,,7707474,0.257,ok,experiments\20261118T102328Z\cuda_s128_f005_512x512_s512_dense_b16x16.ppm
+cuda,s128_f005_512x512_s512_brick_b16x16,data/vol/s128_f005.vol,128,512,512,512,brick,8,1,16x16,0.353,inf,0,,,7707474,0.212,ok,experiments\20261118T102328Z\cuda_s128_f005_512x512_s512_brick_b16x16.ppm
+cpu,s128_f015_512x512_s512_dense,data/vol/s128_f015.vol,128,512,512,512,dense,8,0,,463.979,,,86.0837099242167,1,12676170,2.384,ok,experiments\20261118T102328Z\cpu_s128_f015_512x512_s512_dense.ppm
+cpu,s128_f015_512x512_s512_brick,data/vol/s128_f015.vol,128,512,512,512,brick,8,1,,85.951,inf,0,,,12676170,0.484,ok,experiments\20261118T102328Z\cpu_s128_f015_512x512_s512_brick.ppm
+cuda,s128_f015_512x512_s512_dense_b16x16,data/vol/s128_f015.vol,128,512,512,512,dense,8,0,16x16,0.726,,,,,12676164,0.184,ok,experiments\20261118T102328Z\cuda_s128_f015_512x512_s512_dense_b16x16.ppm
+cuda,s128_f015_512x512_s512_brick_b16x16,data/vol/s128_f015.vol,128,512,512,512,brick,8,1,16x16,0.374,inf,0,,,12676164,0.204,ok,experiments\20261118T102328Z\cuda_s128_f015_512x512_s512_brick_b16x16.ppm
+cpu,s128_f060_512x512_s512_dense,data/vol/s128_f060.vol,128,512,512,512,dense,8,0,,33.424,,,88.89197601997365,1,47071662,0.175,ok,experiments\20261118T102328Z\cpu_s128_f060_512x512_s512_dense.ppm
+cpu,s128_f060_512x512_s512_brick,data/vol/s128_f060.vol,128,512,512,512,brick,8,1,,35.329,inf,0,,,47071662,0.207,ok,experiments\20261118T102328Z\cpu_s128_f060_512x512_s512_brick.ppm
+cuda,s128_f060_512x512_s512_dense_b16x16,data/vol/s128_f060.vol,128,512,512,512,dense,8,0,16x16,0.197,,,,,47071650,0.225,ok,experiments\20261118T102328Z\cuda_s128_f060_512x512_s512_dense_b16x16.ppm
+cuda,s128_f060_512x512_s512_brick_b16x16,data/vol/s128_f060.vol,128,512,512,512,brick,8,1,16x16,0.354,inf,0,,,47071650,0.201,ok,experiments\20261118T102328Z\cuda_s128_f060_512x512_s512_brick_b16x16.ppm
