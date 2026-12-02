@@ -98,11 +98,10 @@ cd RAYPORT-CGVR-PAGP
 - Python and `pip`; the pinned Python dependencies are in `requirements.txt`.
 - A C++17 compiler, NVIDIA CUDA Toolkit (`nvcc`), NVIDIA driver and CUDA-capable
   NVIDIA GPU for the live CUDA demo. `nvidia-smi` must be available on `PATH`.
-- Visual Studio C++ build tools for the supplied Windows build script. The script
-  currently looks for Visual Studio Community 18 at
-  `C:\Program Files\Microsoft Visual Studio\18\Community`; edit `VS_ROOT` in
-  `tools/build_local.bat` if yours is elsewhere. It targets `sm_86`; change the
-  architecture in the script if needed for your GPU.
+- Visual Studio C++ build tools for the supplied Windows build script. By default
+  it looks for Visual Studio Community 18 at
+  `C:\Program Files\Microsoft Visual Studio\18\Community` and targets `sm_86`.
+  Set `VS_ROOT` and `RAYPORT_ARCH` before running it to override those defaults.
 - An AVX2-capable CPU for the SIMD executable. Numba, MPI and OpenACC have
   additional requirements listed below.
 
@@ -140,6 +139,27 @@ The page builder embeds the two demo PNGs and the recorded E16, E18 and E20 CSV
 data. It verifies the expected 15% demo volume. Running a new experiment does
 not automatically replace the recorded data used by this builder; see
 `tools/build_results_page.py` for the selected run IDs.
+
+### CPU-only build with CMake
+
+You can build the scalar reference without a CUDA toolkit. Install CMake 3.24 or
+newer and a C++17 compiler, then run from the repository root:
+
+```powershell
+cmake -S . -B build/cpu-only -DRAYPORT_ENABLE_CUDA=OFF
+cmake --build build/cpu-only --config Release
+```
+
+With a Visual Studio generator, the executable is normally
+`build/cpu-only/Release/raycast_cpu.exe`. Single-configuration generators place
+it directly in `build/cpu-only/`. This target does not build CUDA or SIMD.
+To build CUDA with CMake, leave `RAYPORT_ENABLE_CUDA` enabled and set
+`-DCMAKE_CUDA_ARCHITECTURES=75` (for example) for a different GPU.
+
+On Linux or WSL, `bash tools/build_linux.sh` builds the CPU and, if `nvcc` is
+available, the CUDA renderer. Set `RAYPORT_ARCH=sm_75` (or another supported
+architecture) to select the CUDA target explicitly. The GPU smoke test runs
+only when `data/vol/s128_f015.vol` exists.
 
 ## Run individual implementations
 
