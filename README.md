@@ -10,11 +10,22 @@ across several implementations. Its contribution is a controlled comparison and
 a reproducible implementation; brick skipping, octrees and distance maps are
 established methods, not new algorithms invented for this project.
 
+## Start here
+
+| If you want to... | Open |
+| --- | --- |
+| Present the 15-slide faculty deck | [Faculty presentation](docs/presentations/RayPort_Faculty_Original_Font_Styles.pptx) |
+| See the detailed literature-review deck | [Full Phase 2 presentation](docs/presentations/RayPort_PAGP_Lab_Phase_2.pptx) |
+| Show images, graphs and measured results | [Interactive results page](docs/results/RayPort_Results.html) |
+| Run the project | [Get started on Windows](#get-started-on-windows) |
+| Understand the evidence and limitations | [Validation and reproduction notes](docs/VALIDATION.md) |
+
 ## Results and presentation
 
 - [Interactive results page](docs/results/RayPort_Results.html)
-- [Faculty presentation in the blue RVCE format (15 slides)](docs/presentations/RayPort_Faculty_Blue_Arial.pptx)
+- [Faculty presentation in the blue RVCE format (15 slides)](docs/presentations/RayPort_Faculty_Original_Font_Styles.pptx)
 - [Full PAGP Lab EL Phase 2 presentation](docs/presentations/RayPort_PAGP_Lab_Phase_2.pptx)
+- [Presentation guide and earlier versions](docs/presentations/README.md)
 - [Validation and reproduction notes](docs/VALIDATION.md)
 - [Findings and experiment log](docs/FINDINGS.md)
 - [Literature index](docs/papers/) and [course syllabi](docs/course/)
@@ -248,7 +259,7 @@ harness checks image correctness and, where configured, lookup counts. Review
 | `spec/` | Kernel contract, experiment matrices and exclusions |
 | `experiments/` | Recorded CSV results and run manifests |
 | `docs/results/` | Offline interactive results page |
-| `docs/presentations/` | Current and earlier slide decks |
+| `docs/presentations/` | Two presentation-ready decks; earlier versions are in `archive/` |
 | `docs/VALIDATION.md` | Implementation coverage and reproduction steps |
 | `docs/FINDINGS.md` | Results log and corrections |
 | `docs/paper/`, `docs/planning/` | Draft manuscript and historical planning |

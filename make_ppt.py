@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 FIG = str(ROOT / "docs" / "figures")
-OUT = str(ROOT / "RayPort_EL_Presentation.pptx")
+OUT = str(ROOT / "out" / "RayPort_EL_Presentation.pptx")
 
 NAVY = RGBColor(0x1F, 0x38, 0x64)
 GREY = RGBColor(0x44, 0x44, 0x44)
@@ -738,6 +738,7 @@ add_title_slide("Questions?", ["Demo: run the two binaries + imgdiff live",
                                 "Paper: rayport/docs/paper/main.pdf",
                                 "Findings: rayport/docs/FINDINGS.md (authoritative record)"])
 
+Path(OUT).parent.mkdir(parents=True, exist_ok=True)
 prs.save(OUT)
 print("saved", OUT)
 print("slides:", len(prs.slides))
